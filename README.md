@@ -51,11 +51,16 @@ brew install platformio sdl2
 
 | Commande | Effet |
 |---|---|
-| `pio run -e native` | compile l'émulateur desktop |
-| `pio test -e native` | lance les tests de la logique de jeu |
+| `pio run -e emulator -t exec` | compile et lance l'émulateur |
+| `pio test -e test` | lance les tests de la logique de jeu |
 | `pio run -e esp32c3 -t upload` | flashe la carte |
 
-### Touches de l'émulateur
+### Émulateur
+
+<p>
+  <img src="docs/images/day.png" alt="Pookie le jour" width="240">
+  <img src="docs/images/night.png" alt="Pookie la nuit" width="240">
+</p>
 
 | Touche | Action |
 |---|---|
@@ -63,8 +68,23 @@ brew install platformio sdl2
 | Entrée | OK |
 | Espace | Love |
 
-Les touches de debug (accélération du temps, bond dans le temps, captures d'écran)
-seront documentées avec le jalon M1.
+Debug :
+
+| Touche | Action |
+|---|---|
+| T | vitesse du temps ×1 → ×60 → ×3600 |
+| H | avancer de 13 h |
+| J | avancer de 3 jours |
+| D / N | avancer jusqu'à 12 h / 23 h |
+| O | overlay (vitesse, date du jeu, fps) |
+| P | capture PNG dans `screenshots/` |
+| Ctrl+1…6 | zoom de la fenêtre |
+
+Le temps du jeu ne recule jamais, comme sur l'appareil : les bonds vont toujours vers l'avant.
+
+Variables d'environnement :
+- `POOKIE_START_HOUR=23` démarre à la prochaine occurrence de cette heure ;
+- `POOKIE_SNAPSHOT=out.png` rend quelques frames, enregistre l'image et quitte.
 
 ## Crédits
 

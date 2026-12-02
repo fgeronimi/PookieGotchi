@@ -11,20 +11,31 @@ Ne pas proposer de tester sur la carte avant M6.
 ## Commandes
 
 ```sh
-pio run -e native && .pio/build/native/program   # émulateur (SDL2 via Homebrew)
-pio test -e native                               # tests de src/game/
-pio run -e esp32c3                               # vérifie que le firmware compile
+pio run -e emulator -t exec     # compile et lance l'émulateur (SDL2 via Homebrew)
+pio test -e test                # tests de la logique pure
+pio run -e esp32c3              # vérifie que le firmware compile
+POOKIE_START_HOUR=23 POOKIE_SNAPSHOT=out.png .pio/build/emulator/program   # capture sans interaction
 ```
 
-PlatformIO n'est pas encore installé sur la machine (`brew install platformio`).
+Trois envs : `emulator` (SDL2 + LovyanGFX), `test` (logique pure seulement, sans lib),
+`esp32c3` (Arduino). Un nouveau dossier de logique pure doit être ajouté au
+`build_src_filter` de `test`.
+
+L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien afficher.
+`POOKIE_SNAPSHOT` est le moyen de vérifier un rendu sans interaction.
 
 ## Architecture
 
-- `src/game/` : état de Pookie et règles. C++ pur, horloge injectée. Pas de `Arduino.h`
+- `src/app/` : boucle à 30 fps, commune aux deux plateformes.
+- `src/game/` *(M2)* : état de Pookie et règles. C++ pur, horloge injectée. Pas de `Arduino.h`
   ni de SDL. Toutes les constantes de réglage dans un seul fichier.
-- `src/hal/` : interface (écran, boutons, buzzer, stockage, heure, réseau, rétroéclairage)
-  + `desktop/` (SDL2) et `esp32/`. Une seule implémentation compilée par env.
+- `src/input/` : anti-rebond et fronts des boutons, C++ pur.
+- `src/hal/hal.h` : fonctions libres, une implémentation par env via `build_src_filter`
+  (`desktop/` SDL2, `esp32/`). Chacune a son `main.cpp` qui appelle `app::setup/loop`.
+  Les outils de debug (horloge accélérée, overlay, captures) vivent entièrement dans
+  `hal/desktop/` : le reste du code ne sait pas qu'ils existent.
 - `src/ui/` : rendu dans un framebuffer plein écran. Lit l'état du jeu, ne le modifie jamais.
+  `placeholder.*` est temporaire, remplacé en M3/M5.
 - `test/` : tests Unity en natif.
 - `assets/` (PNG sources) → `tools/` (conversion RGB565 RLE) → sources générées, jamais éditées à la main.
 
@@ -49,6 +60,10 @@ Pinout dans un seul header de `hal/esp32/`.
 - La struct de sauvegarde est versionnée : tout changement de champ = nouvelle version + migration.
 - Un sprite 120×120 en RGB565 brut pèse 28 Ko : toujours passer par le pipeline RLE.
 - Le framebuffer fait 134 Ko : éviter les autres gros buffers côté ESP32 (≈400 Ko de RAM).
+- Arduino définit des macros (`bit`, `min`, `max`, `abs`...) : ne pas nommer de fonction
+  comme elles, sinon seul le build `esp32c3` casse.
+- `createPng` de LovyanGFX renvoie `nullptr` si on ne lui passe pas largeur et hauteur.
+- La config écran ESP32 (offset_y=20, invert, canal PWM) n'est pas validée sur carte.
 - GPIO 9 est une broche de strapping : le bouton Droite ne doit pas être maintenu au reset.
 - Pas d'OTA : la partition `huge_app` est nécessaire pour les sprites.
 

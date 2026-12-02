@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
+      - run: pip install platformio
+      - name: Tests
+        run: pio test -e test
+      - name: Émulateur
+        run: pio run -e emulator
+      - name: Firmware ESP32-C3
+        run: pio run -e esp32c3
