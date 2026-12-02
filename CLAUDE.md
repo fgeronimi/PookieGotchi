@@ -14,8 +14,12 @@ Ne pas proposer de tester sur la carte avant M6.
 pio run -e emulator -t exec     # compile et lance l'émulateur (SDL2 via Homebrew)
 pio test -e test                # tests de la logique pure
 pio run -e esp32c3              # vérifie que le firmware compile
-POOKIE_START_HOUR=23 POOKIE_SNAPSHOT=out.png .pio/build/emulator/program   # capture sans interaction
+POOKIE_START_HOUR=12 POOKIE_INPUT="OLO" POOKIE_SNAPSHOT=out.png .pio/build/emulator/program
 ```
+
+La dernière ligne joue une séquence de boutons puis capture l'écran : c'est comme ça qu'on
+vérifie un rendu (syntaxe des jetons dans le README). Supprimer `save.bin` avant pour
+partir d'un Pookie neuf.
 
 Trois envs : `emulator` (SDL2 + LovyanGFX), `test` (logique pure seulement, sans lib),
 `esp32c3` (Arduino). Un nouveau dossier de logique pure doit être ajouté au
@@ -35,8 +39,12 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
   (`desktop/` SDL2, `esp32/`). Chacune a son `main.cpp` qui appelle `app::setup/loop`.
   Les outils de debug (horloge accélérée, overlay, captures) vivent entièrement dans
   `hal/desktop/` : le reste du code ne sait pas qu'ils existent.
-- `src/ui/` : rendu dans un framebuffer plein écran. Lit l'état du jeu, ne le modifie jamais.
-  `placeholder.*` est temporaire, remplacé en M3/M5.
+- `src/control/` : écrans, menu, rétroéclairage, reset caché, messages. C++ pur et testé :
+  appelle les actions du jeu, expose un état que l'UI dessine et des « cues » que l'app
+  traduit en sons. Toute règle d'interaction va ici, pas dans `ui/`.
+- `src/ui/` : rendu dans un framebuffer plein écran. Lit l'état du jeu et du contrôleur,
+  ne modifie jamais rien. `pookie.cpp` est un chien procédural en attendant les sprites (M5).
+  `text.*` compose les accents à la main sur Font2 (pas de `œ` : écrire « Ruban », pas « Nœud »).
 - `test/` : tests Unity en natif.
 - `assets/` (PNG sources) → `tools/` (conversion RGB565 RLE) → sources générées, jamais éditées à la main.
 

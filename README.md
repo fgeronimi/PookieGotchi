@@ -58,15 +58,21 @@ brew install platformio sdl2
 ### Émulateur
 
 <p>
-  <img src="docs/images/day.png" alt="Pookie le jour" width="240">
-  <img src="docs/images/night.png" alt="Pookie la nuit" width="240">
+  <img src="docs/images/day.png" alt="Pookie le jour" width="200">
+  <img src="docs/images/menu.png" alt="Le menu" width="200">
+  <img src="docs/images/status.png" alt="L'écran statut" width="200">
+  <img src="docs/images/night.png" alt="Pookie la nuit" width="200">
 </p>
 
-| Touche | Action |
-|---|---|
-| ← / → | Gauche / Droite |
-| Entrée | OK |
-| Espace | Love |
+| Touche | Bouton | Action |
+|---|---|---|
+| ← / → | Gauche / Droite | déplacer Pookie, naviguer dans le menu |
+| Entrée | OK | ouvrir le menu, valider (au relâchement) |
+| Espace | Love | caresse ; ferme le menu |
+| Entrée + ← 5 s | OK + Gauche | remise à zéro, avec confirmation |
+
+Menu : Gamelle, Jouer, Brosser, Dodo, Statut. L'écran baisse à 20 % après une minute
+sans appui et s'éteint la nuit ; un appui sur l'écran éteint ne fait que le rallumer.
 
 Debug :
 
@@ -84,7 +90,13 @@ Le temps du jeu ne recule jamais, comme sur l'appareil : les bonds vont toujours
 
 Variables d'environnement :
 - `POOKIE_START_HOUR=23` démarre à la prochaine occurrence de cette heure ;
-- `POOKIE_SNAPSHOT=out.png` rend quelques frames, enregistre l'image et quitte.
+- `POOKIE_INPUT="O R O"` joue une séquence de boutons au démarrage (`L R O V` = Gauche,
+  Droite, OK, Love ; `.` = attente ; `#` = OK + Gauche maintenus pendant un pas) ;
+- `POOKIE_SNAPSHOT=out.png` joue la séquence, rend quelques frames, enregistre l'image et quitte.
+
+```sh
+POOKIE_START_HOUR=12 POOKIE_INPUT="OLO" POOKIE_SNAPSHOT=statut.png .pio/build/emulator/program
+```
 
 ## Crédits
 

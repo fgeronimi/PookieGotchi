@@ -114,11 +114,46 @@ void captureFrame(lgfx::LGFX_Sprite& frame) {
   writePng(frame, path);
 }
 
-// POOKIE_SNAPSHOT=out.png: render a few frames, save one, quit. For README images and CI.
+// POOKIE_INPUT="O R R O": scripted presses, one token every kScriptStepFrames.
+// L R O V = Left Right Ok Love, '.' = wait, '#' = Ok+Left held through the whole step
+// (chain ~20 of them for the reset gesture). Lets screenshots reach any screen.
+constexpr int kScriptStepFrames = 10;
+int gFrameCount = 0;
+
+const std::string& inputScript() {
+  static const std::string script = [] {
+    std::string s;
+    if (const char* raw = getenv("POOKIE_INPUT")) {
+      for (const char* c = raw; *c; ++c) {
+        if (*c != ' ') s += *c;
+      }
+    }
+    return s;
+  }();
+  return script;
+}
+
+int scriptEndFrame() { return int(inputScript().size()) * kScriptStepFrames; }
+
+uint8_t scriptedButtons() {
+  const std::string& script = inputScript();
+  const int step = gFrameCount / kScriptStepFrames;
+  if (step >= int(script.size())) return 0;
+  if (script[step] == '#') return input::maskOf(input::Button::Ok) | input::maskOf(input::Button::Left);
+  if (gFrameCount % kScriptStepFrames >= kScriptStepFrames / 2) return 0;
+  switch (script[step]) {
+    case 'L': return input::maskOf(input::Button::Left);
+    case 'R': return input::maskOf(input::Button::Right);
+    case 'O': return input::maskOf(input::Button::Ok);
+    case 'V': return input::maskOf(input::Button::Love);
+    default: return 0;
+  }
+}
+
+// POOKIE_SNAPSHOT=out.png: run the input script, render a few frames, save one, quit.
 void snapshotIfRequested(lgfx::LGFX_Sprite& frame) {
   static const char* path = getenv("POOKIE_SNAPSHOT");
-  static int frames = 0;
-  if (!path || ++frames < 30) return;
+  if (!path || gFrameCount < scriptEndFrame() + 30) return;
   writePng(frame, path);
   exit(0);
 }
@@ -180,6 +215,7 @@ lgfx::LovyanGFX& display() { return gDisplay; }
 void present(lgfx::LGFX_Sprite& frame) {
   // Capture before the overlay and dimming so screenshots show what the device shows.
   handleDebugKeys(frame);
+  ++gFrameCount;
   snapshotIfRequested(frame);
   if (gBacklight < 255) frame.fillRectAlpha(0, 0, kScreenWidth, kScreenHeight, 255 - gBacklight, TFT_BLACK);
   if (gOverlay) drawOverlay(frame);
@@ -195,7 +231,7 @@ uint8_t buttons() {
   if (!lgfx::gpio_in(keys::kOk)) mask |= input::maskOf(input::Button::Ok);
   if (!lgfx::gpio_in(keys::kRight)) mask |= input::maskOf(input::Button::Right);
   if (!lgfx::gpio_in(keys::kLove)) mask |= input::maskOf(input::Button::Love);
-  return mask;
+  return mask | scriptedButtons();
 }
 
 uint32_t monotonicMs() { return lgfx::millis(); }
