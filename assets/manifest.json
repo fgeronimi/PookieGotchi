@@ -1,6 +1,7 @@
 {
   "pookie": {
     "frame": [120, 120],
+    "scale": 3,
     "layers": ["collar", "bow"],
     "animations": {
       "idle": {"frames": 4, "fps": 4},

@@ -20,6 +20,8 @@ jobs:
       - run: pip install platformio
       - name: Tests
         run: pio test -e test
+      - name: Tests du pipeline de sprites
+        run: python3 -m unittest discover -s tools
       - name: Émulateur
         run: pio run -e emulator
       - name: Firmware ESP32-C3

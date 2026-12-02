@@ -6,3 +6,4 @@ build/
 save.bin
 screenshots/
 src/assets/generated/
+__pycache__/

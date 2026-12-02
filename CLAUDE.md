@@ -53,6 +53,8 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
   Contraintes pour dessiner : `assets/README.md`. `tools/sprites.py` (stdlib seule,
   décodeur PNG maison) les convertit en `src/assets/generated/` à chaque build via le
   hook `tools/pio_sprites.py` ; ce dossier est ignoré par git, ne jamais l'éditer.
+  Pookie est dessiné en 40×40 et agrandi ×3 au build (`scale` du manifest) : le code
+  ne voit que du 120×120. Tests du script : `python3 -m unittest discover -s tools`.
 - `src/placeholder/` : le Pookie et le salon procéduraux d'origine, uniquement pour
   `POOKIE_EXPORT_SPRITES=assets` (gabarits). Exclu du build ESP32. À supprimer quand
   tous les PNG seront de vrais dessins.

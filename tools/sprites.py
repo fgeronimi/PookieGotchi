@@ -117,6 +117,14 @@ def crop(rows, x, y, w, h):
     return [[to_565(p) for p in row[x:x + w]] for row in rows[y:y + h]]
 
 
+def upscale(pixels, scale):
+    out = []
+    for row in pixels:
+        wide = [p for p in row for _ in range(scale)]
+        out += [wide[:] for _ in range(scale)]
+    return out
+
+
 def encode(pixels):
     flat = [p for row in pixels for p in row]
     words, i, n = [], 0, len(flat)
@@ -188,16 +196,23 @@ class Image:
         return len(self.words) * 2
 
 
-def load_frames(path, frame_w, frame_h, count, symbol):
+def load_frames(path, frame_w, frame_h, count, symbol, scale=1):
+    """frame_w × frame_h is the in-game size; the PNG holds frames `scale` times smaller."""
+    src_w, src_h = frame_w // scale, frame_h // scale
     w, h, rows = read_png(path)
-    if (w, h) != (frame_w * count, frame_h):
-        raise AssetError(f"{path}: {w}×{h} au lieu de {frame_w * count}×{frame_h} ({count} frames de {frame_w}×{frame_h})")
-    return [Image(f"{symbol}{i}", path, crop(rows, i * frame_w, 0, frame_w, frame_h)) for i in range(count)]
+    if (w, h) != (src_w * count, src_h):
+        raise AssetError(f"{path}: {w}×{h} au lieu de {src_w * count}×{src_h} "
+                         f"({count} frames de {src_w}×{src_h}, affichées ×{scale})")
+    return [Image(f"{symbol}{i}", path, upscale(crop(rows, i * src_w, 0, src_w, src_h), scale))
+            for i in range(count)]
 
 
 def collect(manifest):
     pookie = manifest["pookie"]
     fw, fh = pookie["frame"]
+    scale = pookie.get("scale", 1)
+    if fw % scale or fh % scale:
+        raise AssetError(f"manifest.json : frame {fw}×{fh} non divisible par scale {scale}")
     layers = ["body"] + pookie["layers"]
     animations = []
     for name, spec in pookie["animations"].items():
@@ -209,7 +224,7 @@ def collect(manifest):
                 if layer == "body":
                     raise AssetError(f"{path} manquant")
                 continue
-            per_layer[layer] = load_frames(path, fw, fh, spec["frames"], f"k{camel(name)}{camel(layer)}")
+            per_layer[layer] = load_frames(path, fw, fh, spec["frames"], f"k{camel(name)}{camel(layer)}", scale)
         animations.append((name, spec, per_layer))
 
     props = []

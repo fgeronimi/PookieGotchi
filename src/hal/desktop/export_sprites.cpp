@@ -18,6 +18,8 @@ using placeholder::Pose;
 
 constexpr uint16_t kKey = 0xF81F;  // magenta, read as transparent by the converter
 constexpr int kFrame = 120;
+// Pookie PNGs are drawn at 1/kScale and upscaled by tools/sprites.py ("scale" in the manifest).
+constexpr int kScale = 3;
 
 struct Frame {
   int breath = 0;
@@ -69,6 +71,15 @@ lgfx::LGFX_Sprite canvas(int w, int h, uint16_t fill = kKey) {
   return s;
 }
 
+// Samples the centre of each kScale×kScale block: no blending, so no new colours.
+lgfx::LGFX_Sprite shrink(lgfx::LGFX_Sprite& big) {
+  auto small = canvas(big.width() / kScale, big.height() / kScale);
+  for (int y = 0; y < small.height(); ++y)
+    for (int x = 0; x < small.width(); ++x)
+      small.drawPixel(x, y, big.readPixel(x * kScale + kScale / 2, y * kScale + kScale / 2));
+  return small;
+}
+
 bool exportAnim(const Anim& anim, Layer layer, const std::string& path) {
   auto sheet = canvas(kFrame * int(anim.frames.size()), kFrame);
   for (size_t i = 0; i < anim.frames.size(); ++i) {
@@ -88,7 +99,8 @@ bool exportAnim(const Anim& anim, Layer layer, const std::string& path) {
     placeholder::drawPookie(sheet, p);
   }
   sheet.clearClipRect();
-  return save(sheet, path);
+  auto small = shrink(sheet);
+  return save(small, path);
 }
 
 }  // namespace

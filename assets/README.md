@@ -16,10 +16,13 @@ gardant le même nom, la même taille et la même ancre.
 
 ## Pookie — `pookie/`
 
-- Frames de **120×120**, toujours **tourné vers la droite** (le jeu fait le miroir).
-- Ancre : pattes posées sur la ligne **y = 116**, corps centré sur **x = 60**.
+- Frames de **40×40**, affichées **×3** (120×120 à l'écran) : `"scale": 3` dans
+  `manifest.json`, l'agrandissement se fait au build. Dessiner en 40×40 dans Aseprite et
+  exporter à 100 %, jamais à 300 %.
+- Toujours **tourné vers la droite** (le jeu fait le miroir).
+- Ancre : pattes posées sur la ligne **y = 38**, corps centré sur **x = 20**.
 - Ne pas dessiner l'ombre ni les sauts : le jeu ajoute l'ombre au sol et le rebond.
-- Une bande horizontale par animation : `largeur = 120 × frames`, hauteur 120.
+- Une bande horizontale par animation : `largeur = 40 × frames`, hauteur 40.
 
 | Fichier | Frames | fps | Quoi |
 |---|---|---|---|
@@ -67,7 +70,8 @@ barre d'état (32 px). Le sol commence à **y = 198** dans l'image.
 Ajouter une animation ou un objet : le déclarer dans `manifest.json`, puis l'utiliser
 dans `src/ui/` via `assets::Anim::…` ou `assets::prop::k…`.
 
-Régénérer les gabarits (écrase les PNG !) :
+Régénérer les gabarits (écrase les PNG !). Le Pookie procédural est dessiné en 120×120
+puis réduit au tiers ; le binaire doit avoir été compilé avec des PNG valides :
 
 ```sh
 POOKIE_EXPORT_SPRITES=assets .pio/build/emulator/program
