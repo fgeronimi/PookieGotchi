@@ -5,6 +5,7 @@
 #include "ui/palette.h"
 #include "ui/text.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <ctime>
 

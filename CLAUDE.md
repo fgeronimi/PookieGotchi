@@ -71,6 +71,8 @@ Pinout dans un seul header de `hal/esp32/`.
 - Le framebuffer fait 134 Ko : éviter les autres gros buffers côté ESP32 (≈400 Ko de RAM).
 - Arduino définit des macros (`bit`, `min`, `max`, `abs`...) : ne pas nommer de fonction
   comme elles, sinon seul le build `esp32c3` casse.
+- Toujours inclure `<algorithm>` pour `std::clamp/min/max` : Clang (Mac) tolère l'oubli,
+  GCC (CI Linux) non. Vérif : `grep -rlE 'std::(clamp|min|max)' src | xargs grep -L '<algorithm>'`.
 - `createPng` de LovyanGFX renvoie `nullptr` si on ne lui passe pas largeur et hauteur.
 - La config écran ESP32 (offset_y=20, invert, canal PWM) n'est pas validée sur carte.
 - GPIO 9 est une broche de strapping : le bouton Droite ne doit pas être maintenu au reset.
