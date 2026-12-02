@@ -1,5 +1,6 @@
 #pragma once
 
+#include "control/minigame.h"
 #include "game/pet.h"
 #include "input/buttons.h"
 
@@ -9,7 +10,7 @@
 // this state to draw, the app turns cues into sounds. Nothing here touches hardware.
 namespace control {
 
-enum class Screen : uint8_t { Main, Menu, Status, ConfirmReset };
+enum class Screen : uint8_t { Main, Menu, Status, ConfirmReset, MiniGame };
 
 enum class MenuItem : uint8_t { Feed, Play, Brush, Nap, Status };
 constexpr uint8_t kMenuItemCount = 5;
@@ -30,6 +31,8 @@ constexpr uint32_t kBrush = 1u << 7;
 constexpr uint32_t kPlay = 1u << 8;
 constexpr uint32_t kNap = 1u << 9;
 constexpr uint32_t kReset = 1u << 10;
+constexpr uint32_t kCatch = 1u << 11;
+constexpr uint32_t kGoldenCatch = 1u << 12;
 }  // namespace cue
 
 namespace timing {
@@ -62,6 +65,7 @@ class Controller {
   uint32_t lastInputMs() const { return lastInputMs_; }
   const char* toast(uint32_t nowMs) const { return nowMs < toastUntil_ ? toast_ : nullptr; }
   uint8_t backlight(uint32_t nowMs, bool night) const;
+  const MiniGame& miniGame() const { return miniGame_; }
 
   uint32_t takeCues();
   // True once after any change worth persisting.
@@ -71,6 +75,7 @@ class Controller {
   void handleMain(const input::Buttons& b, uint32_t nowMs, int64_t now, game::Pet& pet);
   void handleMenu(const input::Buttons& b, uint32_t nowMs, int64_t now, game::Pet& pet);
   void handleConfirm(const input::Buttons& b, uint32_t nowMs, int64_t now, game::Pet& pet);
+  void handleMiniGame(const input::Buttons& b, uint32_t nowMs, int64_t now, game::Pet& pet);
   void runMenuItem(uint32_t nowMs, int64_t now, game::Pet& pet);
   void react(uint32_t events, uint32_t nowMs);
   bool okReleased(const input::Buttons& b);
@@ -94,6 +99,8 @@ class Controller {
   uint32_t lastWakeMs_ = 0;
   uint32_t cues_ = 0;
   bool dirty_ = false;
+  MiniGame miniGame_;
+  char scoreToast_[32] = {};
 };
 
 }  // namespace control

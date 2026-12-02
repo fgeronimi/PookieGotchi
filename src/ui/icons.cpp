@@ -34,6 +34,14 @@ void ball(lgfx::LovyanGFX& g, int cx, int cy, int r, uint16_t color) {
   g.drawArc(cx, cy, r - 2, r - 3, 200, 340, ui::color::kText);
 }
 
+void bone(lgfx::LovyanGFX& g, int cx, int cy, uint16_t color) {
+  g.fillRect(cx - 8, cy - 2, 16, 5, color);
+  for (int sx = -1; sx <= 1; sx += 2) {
+    g.fillCircle(cx + sx * 9, cy - 3, 3, color);
+    g.fillCircle(cx + sx * 9, cy + 3, 3, color);
+  }
+}
+
 void moon(lgfx::LovyanGFX& g, int cx, int cy, int r, uint16_t color, uint16_t background) {
   g.fillCircle(cx, cy, r, color);
   g.fillCircle(cx + r / 2, cy - r / 3, r - 1, background);

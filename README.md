@@ -61,6 +61,7 @@ brew install platformio sdl2
   <img src="docs/images/day.png" alt="Pookie le jour" width="200">
   <img src="docs/images/menu.png" alt="Le menu" width="200">
   <img src="docs/images/status.png" alt="L'écran statut" width="200">
+  <img src="docs/images/minigame.png" alt="Le mini-jeu" width="200">
   <img src="docs/images/night.png" alt="Pookie la nuit" width="200">
 </p>
 
@@ -73,6 +74,10 @@ brew install platformio sdl2
 
 Menu : Gamelle, Jouer, Brosser, Dodo, Statut. L'écran baisse à 20 % après une minute
 sans appui et s'éteint la nuit ; un appui sur l'écran éteint ne fait que le rallumer.
+
+Jouer lance « attrape la balle » : 15 s pour attraper avec ← / → ce qui tombe. Une balle
+vaut 1 point, l'os doré (rare) 3. Le score donne la joie gagnée ; Love abandonne sans
+rien gagner ni dépenser.
 
 Debug :
 

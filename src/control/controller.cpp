@@ -1,5 +1,7 @@
 #include "control/controller.h"
 
+#include <cstdio>
+
 namespace control {
 namespace {
 
@@ -42,7 +44,7 @@ void Controller::update(const input::Buttons& b, uint32_t nowMs, int64_t now, ga
   }
 
   if (!b.isDown(Button::Ok) && !b.isDown(Button::Left)) comboFired_ = false;
-  if (!comboFired_ && screen_ != Screen::ConfirmReset && b.heldFor(Button::Ok, nowMs) >= timing::kResetHoldMs &&
+  if (!comboFired_ && screen_ != Screen::ConfirmReset && screen_ != Screen::MiniGame && b.heldFor(Button::Ok, nowMs) >= timing::kResetHoldMs &&
       b.heldFor(Button::Left, nowMs) >= timing::kResetHoldMs) {
     comboFired_ = true;
     swallowOkRelease_ = true;
@@ -68,6 +70,37 @@ void Controller::update(const input::Buttons& b, uint32_t nowMs, int64_t now, ga
     case Screen::ConfirmReset:
       handleConfirm(b, nowMs, now, pet);
       break;
+    case Screen::MiniGame:
+      handleMiniGame(b, nowMs, now, pet);
+      break;
+  }
+}
+
+void Controller::handleMiniGame(const input::Buttons& b, uint32_t nowMs, int64_t now, game::Pet& pet) {
+  // Love quits without reward or cost: a way out if he was picked by mistake.
+  if (b.wasPressed(Button::Love)) {
+    screen_ = Screen::Main;
+    cues_ |= cue::kClick;
+    return;
+  }
+
+  int direction = 0;
+  if (b.isDown(Button::Left) && !b.isDown(Button::Right)) direction = -1;
+  if (b.isDown(Button::Right) && !b.isDown(Button::Left)) direction = 1;
+  const uint32_t caught = miniGame_.update(nowMs, direction);
+  if (caught & MiniGame::kCaughtBall) cues_ |= cue::kCatch;
+  if (caught & MiniGame::kCaughtBone) cues_ |= cue::kGoldenCatch;
+  if (!miniGame_.finished(nowMs)) return;
+
+  screen_ = Screen::Main;
+  dirty_ = true;
+  if (pet.play(now, miniGame_.score()) == Outcome::Done) {
+    startActivity(Activity::Playing, nowMs);
+    cues_ |= cue::kPlay;
+    snprintf(scoreToast_, sizeof(scoreToast_), "Score : %d !", miniGame_.score());
+    say(scoreToast_, nowMs);
+  } else {
+    say(kAsleep, nowMs);
   }
 }
 
@@ -143,12 +176,13 @@ void Controller::runMenuItem(uint32_t nowMs, int64_t now, game::Pet& pet) {
       break;
 
     case MenuItem::Play:
-      // Fixed score until the mini-game (M4) provides a real one.
-      switch (pet.play(now, 3)) {
+      switch (pet.canPlay(now)) {
         case Outcome::Done:
-          startActivity(Activity::Playing, nowMs);
-          cues_ |= cue::kPlay;
-          say("Youpi !", nowMs);
+          // Joy and energy are settled when the round ends, from its score.
+          screen_ = Screen::MiniGame;
+          dirty_ = false;
+          miniGame_.start(nowMs, uint32_t(now) ^ (nowMs * 2654435761u));
+          cues_ |= cue::kClick;
           break;
         case Outcome::Tired:
           cues_ |= cue::kRefused;

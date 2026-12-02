@@ -3,6 +3,7 @@
 #include "control/controller.h"
 #include "game/tuning.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -233,8 +234,50 @@ static void nap_toggles_with_messages() {
   TEST_ASSERT_EQUAL_STRING("Debout !", r.ctl.toast(r.ms));
 }
 
+static void play_runs_the_minigame_then_rewards_the_score() {
+  Rig r(kNoon);
+  r.tap(Button::Ok);
+  r.tap(Button::Right);
+  r.tap(Button::Ok);
+  TEST_ASSERT_EQUAL(int(Screen::MiniGame), int(r.ctl.screen()));
+  TEST_ASSERT_EQUAL(50, r.pet.percent(Gauge::Joy));
+
+  r.wait(MiniGame::kDurationMs + 500);
+  TEST_ASSERT_EQUAL(int(Screen::Main), int(r.ctl.screen()));
+  const int score = r.ctl.miniGame().score();
+  const int expectedJoy = std::min(100, 50 + 10 + 3 * score);
+  TEST_ASSERT_INT_WITHIN(1, expectedJoy, r.pet.percent(Gauge::Joy));
+  TEST_ASSERT_INT_WITHIN(1, 35, r.pet.percent(Gauge::Energy));
+  TEST_ASSERT_TRUE(r.cues & cue::kPlay);
+  TEST_ASSERT_NOT_NULL(r.ctl.toast(r.ms));
+}
+
+static void love_quits_the_minigame_for_free() {
+  Rig r(kNoon);
+  r.tap(Button::Ok);
+  r.tap(Button::Right);
+  r.tap(Button::Ok);
+  r.wait(3000);
+  r.tap(Button::Love);
+  TEST_ASSERT_EQUAL(int(Screen::Main), int(r.ctl.screen()));
+  TEST_ASSERT_EQUAL(50, r.pet.percent(Gauge::Joy));
+  TEST_ASSERT_INT_WITHIN(1, 49, r.pet.percent(Gauge::Energy));
+}
+
+static void too_tired_to_play() {
+  Rig r(kNoon, game::tuning::percent(10));
+  r.tap(Button::Ok);
+  r.tap(Button::Right);
+  r.tap(Button::Ok);
+  TEST_ASSERT_EQUAL(int(Screen::Main), int(r.ctl.screen()));
+  TEST_ASSERT_EQUAL_STRING("Trop fatigué", r.ctl.toast(r.ms));
+}
+
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(play_runs_the_minigame_then_rewards_the_score);
+  RUN_TEST(love_quits_the_minigame_for_free);
+  RUN_TEST(too_tired_to_play);
   RUN_TEST(ok_opens_the_menu_on_release);
   RUN_TEST(feeding_from_the_menu);
   RUN_TEST(menu_wraps_around);

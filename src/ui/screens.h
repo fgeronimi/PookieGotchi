@@ -14,5 +14,7 @@ void statusBar(lgfx::LovyanGFX& g, const game::Pet& pet, int64_t now, uint32_t n
 void menu(lgfx::LovyanGFX& g, control::MenuItem selection);
 void status(lgfx::LovyanGFX& g, const game::Pet& pet, int64_t now);
 void confirmReset(lgfx::LovyanGFX& g, bool yesSelected);
+// Falling items and HUD; Pookie himself is drawn by the scene.
+void miniGame(lgfx::LovyanGFX& g, const control::MiniGame& game, uint32_t nowMs);
 
 }  // namespace ui::screens

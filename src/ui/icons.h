@@ -12,6 +12,7 @@ void heart(lgfx::LovyanGFX& g, int cx, int cy, int r, uint16_t color);
 void bolt(lgfx::LovyanGFX& g, int cx, int cy, uint16_t color);
 void comb(lgfx::LovyanGFX& g, int cx, int cy, uint16_t color);
 void ball(lgfx::LovyanGFX& g, int cx, int cy, int r, uint16_t color);
+void bone(lgfx::LovyanGFX& g, int cx, int cy, uint16_t color);
 void moon(lgfx::LovyanGFX& g, int cx, int cy, int r, uint16_t color, uint16_t background);
 void info(lgfx::LovyanGFX& g, int cx, int cy, uint16_t color, uint16_t background);
 void wifi(lgfx::LovyanGFX& g, int cx, int cy, uint16_t color, bool connected);

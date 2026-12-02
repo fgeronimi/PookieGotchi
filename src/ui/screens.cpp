@@ -137,6 +137,30 @@ void status(lgfx::LovyanGFX& g, const game::Pet& pet, int64_t now) {
   }
 }
 
+void miniGame(lgfx::LovyanGFX& g, const control::MiniGame& game, uint32_t nowMs) {
+  using control::MiniGame;
+  for (int i = 0; i < MiniGame::kMaxItems; ++i) {
+    const control::Falling& it = game.item(i);
+    if (!it.active) continue;
+    if (it.golden) {
+      icon::bone(g, int(it.x), int(it.y), rgb(250, 200, 40));
+    } else {
+      icon::ball(g, int(it.x), int(it.y), 8, rgb(70, 160, 230));
+    }
+  }
+
+  const int top = layout::kBarHeight;
+  const uint32_t left = game.remainingMs(nowMs);
+  g.fillRect(0, top, kW, 6, color::kBarMuted);
+  g.fillRect(0, top, int(int64_t(kW) * left / MiniGame::kDurationMs), 6, left < 4000 ? color::kAlert : color::kHighlight);
+
+  char score[16];
+  snprintf(score, sizeof(score), "%d", game.score());
+  g.fillRoundRect(kW - 58, top + 12, 50, 26, 13, color::kBar);
+  icon::ball(g, kW - 44, top + 25, 6, rgb(70, 160, 230));
+  text::draw(g, score, kW - 16, top + 25, color::kText, Align::Right);
+}
+
 void confirmReset(lgfx::LovyanGFX& g, bool yesSelected) {
   g.fillRectAlpha(0, layout::kBarHeight, kW, kH - layout::kBarHeight, 150, TFT_BLACK);
   const int x = 20, y = 90, w = kW - 40, h = 120;

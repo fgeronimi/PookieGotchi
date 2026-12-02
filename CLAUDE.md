@@ -41,7 +41,9 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
   `hal/desktop/` : le reste du code ne sait pas qu'ils existent.
 - `src/control/` : écrans, menu, rétroéclairage, reset caché, messages. C++ pur et testé :
   appelle les actions du jeu, expose un état que l'UI dessine et des « cues » que l'app
-  traduit en sons. Toute règle d'interaction va ici, pas dans `ui/`.
+  traduit en sons. Toute règle d'interaction va ici, pas dans `ui/`. `minigame.*` : la
+  logique du mini-jeu, pas de temps plafonné à 50 ms pour qu'une frame lente ne traverse
+  pas la ligne de prise.
 - `src/ui/` : rendu dans un framebuffer plein écran. Lit l'état du jeu et du contrôleur,
   ne modifie jamais rien. `pookie.cpp` est un chien procédural en attendant les sprites (M5).
   `text.*` compose les accents à la main sur Font2 (pas de `œ` : écrire « Ruban », pas « Nœud »).

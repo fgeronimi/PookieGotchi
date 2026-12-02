@@ -100,6 +100,14 @@ uint32_t Scene::random() {
 
 void Scene::update(uint32_t nowMs, int64_t now, const control::Controller& ctl, const game::Pet& pet) {
   walking_ = false;
+  if (ctl.screen() == control::Screen::MiniGame) {
+    const float x = ctl.miniGame().playerX();
+    walking_ = x != x_;
+    x_ = targetX_ = x;
+    facingRight_ = ctl.miniGame().facing() > 0;
+    nextWanderMs_ = nowMs + 3000;
+    return;
+  }
   if (pet.asleep(now)) {
     if (pet.hasAccessory(Accessory::Basket)) x_ = targetX_ = kBasketX + 20;
     return;
@@ -155,7 +163,9 @@ void Scene::draw(lgfx::LovyanGFX& g, uint32_t nowMs, int64_t now, const control:
   pose.floorY = kFloorY;
   pose.facingRight = facingRight_;
   pose.sleeping = asleep;
-  pose.backTurned = pet.sulking() && !asleep && act != Activity::Eating && act != Activity::Brushing;
+  const bool playing = ctl.screen() == control::Screen::MiniGame;
+  pose.backTurned = pet.sulking() && !asleep && !playing && act != Activity::Eating && act != Activity::Brushing;
+  pose.tongue = playing;
   pose.collar = pet.hasAccessory(Accessory::Collar);
   pose.bow = pet.hasAccessory(Accessory::Bow);
   pose.shadow = night ? kNightRoom.shadow : kDayRoom.shadow;

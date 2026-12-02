@@ -72,6 +72,8 @@ void playCues(uint32_t cues) {
   if (cues & kPlay) hal::tone(1200, 70), hal::tone(1600, 90);
   if (cues & kNap) hal::tone(800, 120), hal::tone(600, 160);
   if (cues & kReset) hal::tone(523, 100), hal::tone(659, 100), hal::tone(784, 160);
+  if (cues & kCatch) hal::tone(1400, 40);
+  if (cues & kGoldenCatch) hal::tone(1800, 60), hal::tone(2400, 90);
 }
 
 void publishDebugText(int64_t now) {
@@ -94,6 +96,9 @@ void render(uint32_t nowMs, int64_t now) {
       break;
     case control::Screen::ConfirmReset:
       ui::screens::confirmReset(gFrame, gController.confirmYes());
+      break;
+    case control::Screen::MiniGame:
+      ui::screens::miniGame(gFrame, gController.miniGame(), nowMs);
       break;
     case control::Screen::Main:
       break;
