@@ -70,3 +70,8 @@ Pinout dans un seul header de `hal/esp32/`.
 ## Licence
 
 GPL-3.0.
+
+## Commits
+
+Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`, `ci:`), sujet en français.
+Jalon fermé par `Closes #n` dans le corps.
