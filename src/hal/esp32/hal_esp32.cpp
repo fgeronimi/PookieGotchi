@@ -88,6 +88,7 @@ lgfx::LovyanGFX& display() { return gDisplay; }
 void present(lgfx::LGFX_Sprite& frame) { frame.pushSprite(&gDisplay, 0, 0); }
 
 void setBacklight(uint8_t level) { gDisplay.setBrightness(level); }
+void setDebugText(const char*) {}
 
 uint8_t buttons() {
   uint8_t mask = 0;

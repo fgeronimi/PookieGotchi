@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
+#include <string>
 #include <vector>
 
 namespace {
@@ -41,6 +42,7 @@ DesktopDisplay gDisplay;
 SDL_AudioDeviceID gAudio = 0;
 uint8_t gBacklight = 255;
 bool gOverlay = false;
+std::string gDebugText;
 
 // Game clock = real clock, sped up and shifted by the debug keys.
 struct DebugClock {
@@ -132,14 +134,16 @@ void drawOverlay(lgfx::LGFX_Sprite& frame) {
   char when[32];
   strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", localtime(&game));
 
-  frame.fillRectAlpha(0, hal::kScreenHeight - 30, hal::kScreenWidth, 30, 180, TFT_BLACK);
+  frame.fillRectAlpha(0, hal::kScreenHeight - 42, hal::kScreenWidth, 42, 180, TFT_BLACK);
   frame.setFont(&fonts::Font0);
   frame.setTextSize(1);
   frame.setTextColor(TFT_GREEN);
-  frame.setCursor(4, hal::kScreenHeight - 26);
+  frame.setCursor(4, hal::kScreenHeight - 38);
   frame.printf("x%d  %s", gClock.speed(), when);
-  frame.setCursor(4, hal::kScreenHeight - 14);
+  frame.setCursor(4, hal::kScreenHeight - 26);
   frame.printf("%.0f fps  backlight %d", fps, gBacklight);
+  frame.setCursor(4, hal::kScreenHeight - 14);
+  frame.print(gDebugText.c_str());
 }
 
 void handleDebugKeys(lgfx::LGFX_Sprite& frame) {
@@ -183,6 +187,7 @@ void present(lgfx::LGFX_Sprite& frame) {
 }
 
 void setBacklight(uint8_t level) { gBacklight = level; }
+void setDebugText(const char* text) { gDebugText = text; }
 
 uint8_t buttons() {
   uint8_t mask = 0;

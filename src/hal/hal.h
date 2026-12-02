@@ -17,6 +17,8 @@ lgfx::LovyanGFX& display();
 // Sends a full frame. Desktop also applies backlight, debug overlay and capture here.
 void present(lgfx::LGFX_Sprite& frame);
 void setBacklight(uint8_t level);
+// Extra line for the desktop debug overlay; ignored on the device.
+void setDebugText(const char* text);
 
 // Bit i set = input::Button(i) is physically pressed.
 uint8_t buttons();

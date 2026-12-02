@@ -16,8 +16,6 @@ constexpr int kFloorY = 230;
 constexpr float kWalkSpeed = 3.0f;
 constexpr int kMinX = 50;
 constexpr int kMaxX = hal::kScreenWidth - 50;
-constexpr int kNightStartHour = 22;
-constexpr int kNightEndHour = 7;
 
 constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) { return lgfx::color565(r, g, b); }
 
@@ -41,11 +39,14 @@ void drawHeart(lgfx::LGFX_Sprite& f, int x, int y, int r, uint16_t color) {
 
 }  // namespace
 
-void Placeholder::update(const input::Buttons& buttons, uint32_t nowMs, int64_t epoch) {
+void Placeholder::update(const input::Buttons& buttons, uint32_t nowMs, int64_t epoch, const game::Pet& pet) {
   nowMs_ = nowMs;
   epoch_ = epoch;
-  const int hour = localTime(epoch).tm_hour;
-  night_ = hour >= kNightStartHour || hour < kNightEndHour;
+  night_ = pet.asleep(epoch);
+  for (uint8_t i = 0; i < game::kGaugeCount; ++i) {
+    gauges_[i] = pet.percent(game::Gauge(i));
+    alerting_[i] = pet.isAlerting(game::Gauge(i));
+  }
 
   walking_ = false;
   if (!night_) {
@@ -61,14 +62,12 @@ void Placeholder::update(const input::Buttons& buttons, uint32_t nowMs, int64_t 
     }
   }
 
-  if (buttons.wasPressed(Button::Love)) {
-    heartsUntil_ = nowMs + 1200;
-    hal::tone(1760, 90);
-  }
-  if (buttons.wasPressed(Button::Ok) && !night_) {
-    barkUntil_ = nowMs + 700;
-    hal::tone(520, 110);
-  }
+}
+
+void Placeholder::showHearts() { heartsUntil_ = nowMs_ + 1200; }
+
+void Placeholder::showBark() {
+  if (!night_) barkUntil_ = nowMs_ + 700;
 }
 
 void Placeholder::draw(lgfx::LGFX_Sprite& frame) const {
@@ -102,8 +101,15 @@ void Placeholder::drawBackground(lgfx::LGFX_Sprite& f) const {
 
 void Placeholder::drawStatusBar(lgfx::LGFX_Sprite& f) const {
   f.fillRect(0, 0, hal::kScreenWidth, kStatusBarHeight, rgb(30, 30, 40));
-  // Empty gauge slots: layout preview until the game core (M2) feeds them.
-  for (int i = 0; i < 4; ++i) f.drawRoundRect(6 + i * 28, 6, 22, 20, 4, rgb(110, 110, 130));
+  // Raw bars until M3 draws proper icons: food, joy, energy, grooming.
+  static const uint16_t kGaugeColors[] = {rgb(240, 160, 60), rgb(240, 90, 130), rgb(90, 200, 120), rgb(120, 170, 240)};
+  for (int i = 0; i < game::kGaugeCount; ++i) {
+    const int x = 6 + i * 28;
+    const int fill = 16 * gauges_[i] / 100;
+    const bool blinkOff = alerting_[i] && (nowMs_ / 400) % 2;
+    f.drawRoundRect(x, 6, 22, 20, 4, alerting_[i] ? rgb(240, 60, 60) : rgb(110, 110, 130));
+    if (!blinkOff) f.fillRect(x + 3, 23 - fill, 16, fill, kGaugeColors[i]);
+  }
 
   const tm local = localTime(epoch_);
   f.setFont(&fonts::Font2);

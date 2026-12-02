@@ -27,7 +27,8 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
 ## Architecture
 
 - `src/app/` : boucle à 30 fps, commune aux deux plateformes.
-- `src/game/` *(M2)* : état de Pookie et règles. C++ pur, horloge injectée. Pas de `Arduino.h`
+- `src/game/` : état de Pookie (`pet`), réglages (`tuning.h`), sauvegarde versionnée (`save`).
+  C++ pur, le temps arrive en paramètre (epoch). Pas de `Arduino.h`
   ni de SDL. Toutes les constantes de réglage dans un seul fichier.
 - `src/input/` : anti-rebond et fronts des boutons, C++ pur.
 - `src/hal/hal.h` : fonctions libres, une implémentation par env via `build_src_filter`

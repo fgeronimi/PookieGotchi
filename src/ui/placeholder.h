@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/pet.h"
 #include "input/buttons.h"
 
 #include <LovyanGFX.hpp>
@@ -9,10 +10,12 @@
 namespace ui {
 
 // Stand-in Pookie drawn from primitives until the real sprites land (M5).
-// Exercises the whole pipeline: input, sound, game clock, day/night, full-frame render.
+// Exercises the whole pipeline: input, sound, game state, day/night, full-frame render.
 class Placeholder {
  public:
-  void update(const input::Buttons& buttons, uint32_t nowMs, int64_t epoch);
+  void update(const input::Buttons& buttons, uint32_t nowMs, int64_t epoch, const game::Pet& pet);
+  void showHearts();
+  void showBark();
   void draw(lgfx::LGFX_Sprite& frame) const;
 
  private:
@@ -24,6 +27,8 @@ class Placeholder {
   uint32_t nowMs_ = 0;
   int64_t epoch_ = 0;
   bool night_ = false;
+  uint8_t gauges_[game::kGaugeCount] = {};
+  bool alerting_[game::kGaugeCount] = {};
   float x_ = 120;
   bool facingRight_ = true;
   bool walking_ = false;
