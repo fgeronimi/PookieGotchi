@@ -45,10 +45,18 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
   logique du mini-jeu, pas de temps plafonné à 50 ms pour qu'une frame lente ne traverse
   pas la ligne de prise.
 - `src/ui/` : rendu dans un framebuffer plein écran. Lit l'état du jeu et du contrôleur,
-  ne modifie jamais rien. `pookie.cpp` est un chien procédural en attendant les sprites (M5).
+  ne modifie jamais rien. Pookie, objets et décors viennent des sprites (`sprite.*` →
+  `gfx/rle.h`) ; barre d'état, menu et icônes restent procéduraux (`icons.*`).
   `text.*` compose les accents à la main sur Font2 (pas de `œ` : écrire « Ruban », pas « Nœud »).
+- `src/gfx/rle.h` : décodeur RLE pur (miroir, clipping), testé.
+- `assets/` : PNG sources + `manifest.json` (animations, frames, fps, calques, budget).
+  Contraintes pour dessiner : `assets/README.md`. `tools/sprites.py` (stdlib seule,
+  décodeur PNG maison) les convertit en `src/assets/generated/` à chaque build via le
+  hook `tools/pio_sprites.py` ; ce dossier est ignoré par git, ne jamais l'éditer.
+- `src/placeholder/` : le Pookie et le salon procéduraux d'origine, uniquement pour
+  `POOKIE_EXPORT_SPRITES=assets` (gabarits). Exclu du build ESP32. À supprimer quand
+  tous les PNG seront de vrais dessins.
 - `test/` : tests Unity en natif.
-- `assets/` (PNG sources) → `tools/` (conversion RGB565 RLE) → sources générées, jamais éditées à la main.
 
 ## Matériel cible (figé par le boîtier)
 

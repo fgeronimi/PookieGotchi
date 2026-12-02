@@ -1,5 +1,8 @@
 #include "app/app.h"
+#include "hal/desktop/export_sprites.h"
 #include "hal/desktop/keys.h"
+
+#include <cstdlib>
 
 #include <lgfx/v1/platforms/sdl/Panel_sdl.hpp>
 
@@ -31,6 +34,8 @@ static int runApp(bool* running) {
 }
 
 int main(int, char**) {
+  if (const char* dir = getenv("POOKIE_EXPORT_SPRITES")) return exportPlaceholderSprites(dir) ? 0 : 1;
+
   keys::registerMappings();
   // Digits are mapped to nothing else, so keep LovyanGFX's zoom shortcuts behind Ctrl.
   lgfx::Panel_sdl::setShortcutKeymod(KMOD_LCTRL);

@@ -1,0 +1,26 @@
+{
+  "pookie": {
+    "frame": [120, 120],
+    "layers": ["collar", "bow"],
+    "animations": {
+      "idle": {"frames": 4, "fps": 4},
+      "walk": {"frames": 4, "fps": 8},
+      "eat": {"frames": 4, "fps": 6},
+      "play": {"frames": 4, "fps": 8},
+      "happy": {"frames": 4, "fps": 8},
+      "sulk": {"frames": 2, "fps": 2},
+      "sleep": {"frames": 2, "fps": 1},
+      "brushed": {"frames": 3, "fps": 6},
+      "reunion": {"frames": 3, "fps": 8}
+    }
+  },
+  "props": {
+    "max": [120, 120],
+    "names": ["bowl", "ball", "bone", "tuft", "basket"]
+  },
+  "backgrounds": {
+    "size": [240, 248],
+    "names": ["day", "night"]
+  },
+  "budget_bytes": 1572864
+}

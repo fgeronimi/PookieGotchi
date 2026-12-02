@@ -55,6 +55,11 @@ brew install platformio sdl2
 | `pio test -e test` | lance les tests de la logique de jeu |
 | `pio run -e esp32c3 -t upload` | flashe la carte |
 
+### Sprites
+
+Pookie, les objets et les décors sont des PNG dans [`assets/`](assets/), convertis
+automatiquement au build. Formats, tailles et ancres : [`assets/README.md`](assets/README.md).
+
 ### Émulateur
 
 <p>

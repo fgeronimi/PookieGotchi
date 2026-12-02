@@ -1,9 +1,10 @@
 #include "ui/scene.h"
 
+#include "assets/generated/assets.h"
 #include "hal/hal.h"
 #include "ui/icons.h"
 #include "ui/palette.h"
-#include "ui/pookie.h"
+#include "ui/sprite.h"
 #include "ui/text.h"
 
 #include <algorithm>
@@ -12,6 +13,7 @@
 namespace ui {
 namespace {
 
+using assets::Anim;
 using control::Activity;
 using game::Accessory;
 
@@ -23,54 +25,39 @@ constexpr int kBasketX = 52;
 constexpr float kPlayerSpeed = 3.0f;
 constexpr float kStrollSpeed = 1.2f;
 constexpr int kTuftX[] = {208, 168, 108, 18};
+// Where the paws sit inside a Pookie frame (see assets/README.md).
+constexpr int kAnchorX = assets::kFrameWidth / 2;
+constexpr int kAnchorY = 116;
 
-struct Room {
-  uint16_t wall, floor, plank, shadow, windowFrame, sky;
-};
-constexpr Room kDayRoom{rgb(250, 236, 210), rgb(200, 160, 110), rgb(175, 135, 90), rgb(170, 130, 85),
-                        rgb(240, 240, 240), rgb(170, 220, 250)};
-constexpr Room kNightRoom{rgb(40, 44, 80), rgb(45, 40, 70), rgb(38, 33, 60), rgb(32, 28, 52),
-                          rgb(70, 74, 110), rgb(15, 18, 45)};
+constexpr uint16_t kDayShadow = rgb(170, 130, 85);
+constexpr uint16_t kNightShadow = rgb(32, 28, 52);
 
-void drawRoom(lgfx::LovyanGFX& g, bool night, uint32_t nowMs) {
-  const Room& r = night ? kNightRoom : kDayRoom;
-  g.fillRect(0, layout::kBarHeight, hal::kScreenWidth, kFloorY - layout::kBarHeight, r.wall);
-  g.fillRect(0, kFloorY, hal::kScreenWidth, hal::kScreenHeight - kFloorY, r.floor);
-  for (int y = kFloorY + 12; y < hal::kScreenHeight; y += 14) g.drawFastHLine(0, y, hal::kScreenWidth, r.plank);
-
-  constexpr int wx = 150, wy = 56, ww = 66, wh = 56;
-  g.fillRect(wx - 4, wy - 4, ww + 8, wh + 8, r.windowFrame);
-  g.fillRect(wx, wy, ww, wh, r.sky);
-  if (night) {
-    uint32_t seed = 0x9E3779B9;
-    for (int i = 0; i < 12; ++i) {
-      seed = seed * 1664525u + 1013904223u;
-      const bool twinkle = ((nowMs / 500) + i) % 6 == 0;
-      g.drawPixel(wx + 2 + seed % (ww - 4), wy + 2 + (seed >> 12) % (wh - 4), twinkle ? rgb(120, 120, 160) : TFT_WHITE);
-    }
-    icon::moon(g, wx + 44, wy + 18, 10, rgb(250, 245, 210), r.sky);
-  } else {
-    const int cloud = wx + int((nowMs / 120) % (ww + 30)) - 20;
-    g.setClipRect(wx, wy, ww, wh);
-    g.fillCircle(cloud, wy + 20, 8, TFT_WHITE);
-    g.fillCircle(cloud + 9, wy + 17, 10, TFT_WHITE);
-    g.fillCircle(cloud + 19, wy + 21, 7, TFT_WHITE);
-    g.clearClipRect();
+Anim pickAnimation(Activity act, bool asleep, bool sulking, bool walking, bool inMiniGame) {
+  if (asleep) return Anim::Sleep;
+  if (inMiniGame) return walking ? Anim::Walk : Anim::Play;
+  switch (act) {
+    case Activity::Eating: return Anim::Eat;
+    case Activity::Playing: return Anim::Play;
+    case Activity::Brushing: return Anim::Brushed;
+    case Activity::Petted: return Anim::Happy;
+    case Activity::Reunion: return Anim::Reunion;
+    case Activity::Ignoring: return Anim::Sulk;
+    default: break;
   }
-  g.drawFastVLine(wx + ww / 2, wy, wh, r.windowFrame);
-  g.drawFastHLine(wx, wy + wh / 2, ww, r.windowFrame);
+  if (sulking) return Anim::Sulk;
+  return walking ? Anim::Walk : Anim::Idle;
 }
 
-void drawBasket(lgfx::LovyanGFX& g) {
-  g.fillEllipse(kBasketX, kFloorY + 4, 50, 14, rgb(150, 100, 50));
-  g.fillEllipse(kBasketX, kFloorY, 42, 9, rgb(220, 90, 90));
-  g.drawEllipse(kBasketX, kFloorY + 4, 50, 14, rgb(110, 70, 30));
-}
-
-void drawTuft(lgfx::LovyanGFX& g, int x) {
-  g.fillCircle(x, kFloorY + 8, 5, color::kFurLight);
-  g.fillCircle(x + 5, kFloorY + 6, 4, color::kFur);
-  g.fillCircle(x - 4, kFloorY + 6, 3, color::kFurLight);
+void drawPookie(lgfx::LovyanGFX& g, Anim anim, int x, int bob, bool facingRight, bool collar, bool bow,
+                uint32_t nowMs) {
+  const assets::Animation& a = assets::animation(anim);
+  const int frame = int((uint64_t(nowMs) * a.fps / 1000) % a.frames);
+  const int left = facingRight ? x - kAnchorX : x - (assets::kFrameWidth - kAnchorX);
+  const int top = kFloorY - kAnchorY - bob;
+  const bool wanted[assets::kLayerCount] = {true, collar, bow};
+  for (uint8_t layer = 0; layer < assets::kLayerCount; ++layer) {
+    if (wanted[layer] && a.layers[layer]) drawImage(g, a.layers[layer][frame], left, top, !facingRight);
+  }
 }
 
 void drawBubble(lgfx::LovyanGFX& g, int x, int y, int dir, const char* text) {
@@ -154,47 +141,28 @@ void Scene::draw(lgfx::LovyanGFX& g, uint32_t nowMs, int64_t now, const control:
   const int dir = facingRight_ ? 1 : -1;
   const int x = int(x_);
 
-  drawRoom(g, night, nowMs);
-  if (pet.hasAccessory(Accessory::Basket)) drawBasket(g);
-  for (int i = 0; i < std::min<int>(pet.tufts(), 4); ++i) drawTuft(g, kTuftX[i]);
-
-  Pose pose;
-  pose.x = x;
-  pose.floorY = kFloorY;
-  pose.facingRight = facingRight_;
-  pose.sleeping = asleep;
-  const bool playing = ctl.screen() == control::Screen::MiniGame;
-  pose.backTurned = pet.sulking() && !asleep && !playing && act != Activity::Eating && act != Activity::Brushing;
-  pose.tongue = playing;
-  pose.collar = pet.hasAccessory(Accessory::Collar);
-  pose.bow = pet.hasAccessory(Accessory::Bow);
-  pose.shadow = night ? kNightRoom.shadow : kDayRoom.shadow;
-  pose.wagHz = pet.sulking() ? 0.3f : pet.affectionate() ? 2.0f : 1.0f;
-  if (walking_) pose.bob = int(std::fabs(std::sin(t * 12)) * 4);
-
-  switch (act) {
-    case Activity::Eating:
-      pose.headDip = 10 + int(std::fabs(std::sin(t * 10)) * 3);
-      break;
-    case Activity::Playing:
-    case Activity::Reunion:
-      pose.bob = int(std::fabs(std::sin(t * 7)) * 16);
-      pose.tongue = true;
-      pose.wagHz = 3.0f;
-      break;
-    case Activity::Petted:
-      pose.tongue = true;
-      pose.wagHz = 3.0f;
-      break;
-    case Activity::Barking:
-      pose.tongue = true;
-      break;
-    default:
-      break;
+  drawImage(g, night ? assets::background::kNight : assets::background::kDay, 0, layout::kBarHeight);
+  if (pet.hasAccessory(Accessory::Basket)) {
+    const gfx::Image& basket = assets::prop::kBasket;
+    drawImage(g, basket, kBasketX - basket.width / 2, kFloorY - basket.height / 2 + 4);
+  }
+  const gfx::Image& tuft = assets::prop::kTuft;
+  for (int i = 0; i < std::min<int>(pet.tufts(), 4); ++i) {
+    drawImage(g, tuft, kTuftX[i] - tuft.width / 2, kFloorY + 2);
   }
 
-  if (act == Activity::Eating) icon::bowl(g, x + dir * 62, kFloorY - 4, rgb(90, 150, 220));
-  drawPookie(g, pose, nowMs);
+  const bool inMiniGame = ctl.screen() == control::Screen::MiniGame;
+  int bob = walking_ ? int(std::fabs(std::sin(t * 12)) * 4) : 0;
+  if (act == Activity::Playing || act == Activity::Reunion) bob = int(std::fabs(std::sin(t * 7)) * 16);
+
+  g.fillEllipse(x, kFloorY + 2, 46, 6, night ? kNightShadow : kDayShadow);
+  if (act == Activity::Eating) {
+    const gfx::Image& bowl = assets::prop::kBowl;
+    drawImage(g, bowl, x + dir * 62 - bowl.width / 2, kFloorY - bowl.height);
+  }
+  const Anim anim = pickAnimation(act, asleep, pet.sulking(), walking_, inMiniGame);
+  drawPookie(g, anim, x, bob, facingRight_, pet.hasAccessory(Accessory::Collar), pet.hasAccessory(Accessory::Bow),
+             nowMs);
 
   const float progress = float(nowMs - ctl.activityStartedAt()) / control::timing::kActivityMs;
   switch (act) {
@@ -209,7 +177,8 @@ void Scene::draw(lgfx::LovyanGFX& g, uint32_t nowMs, int64_t now, const control:
     case Activity::Playing: {
       const int bx = x + dir * (50 + int(progress * 30));
       const int by = kFloorY - 8 - int(std::fabs(std::sin(t * 7 + 1.5f)) * 50);
-      icon::ball(g, bx, by, 8, rgb(70, 160, 230));
+      const gfx::Image& ball = assets::prop::kBall;
+      drawImage(g, ball, bx - ball.width / 2, by - ball.height / 2);
       break;
     }
     case Activity::Brushing: {

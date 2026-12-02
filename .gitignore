@@ -5,3 +5,4 @@ build/
 .env
 save.bin
 screenshots/
+src/assets/generated/

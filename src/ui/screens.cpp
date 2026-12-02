@@ -1,7 +1,9 @@
 #include "ui/screens.h"
 
+#include "assets/generated/assets.h"
 #include "hal/hal.h"
 #include "ui/icons.h"
+#include "ui/sprite.h"
 #include "ui/palette.h"
 #include "ui/text.h"
 
@@ -142,11 +144,8 @@ void miniGame(lgfx::LovyanGFX& g, const control::MiniGame& game, uint32_t nowMs)
   for (int i = 0; i < MiniGame::kMaxItems; ++i) {
     const control::Falling& it = game.item(i);
     if (!it.active) continue;
-    if (it.golden) {
-      icon::bone(g, int(it.x), int(it.y), rgb(250, 200, 40));
-    } else {
-      icon::ball(g, int(it.x), int(it.y), 8, rgb(70, 160, 230));
-    }
+    const gfx::Image& img = it.golden ? assets::prop::kBone : assets::prop::kBall;
+    drawImage(g, img, int(it.x) - img.width / 2, int(it.y) - img.height / 2);
   }
 
   const int top = layout::kBarHeight;
