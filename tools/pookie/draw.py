@@ -16,7 +16,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 
 PALETTE = {
-    "O": (16, 17, 28),     # outline, eyes, nose
+    "O": (66, 40, 30),     # outline: dark brown, black looks harsh on the light room
+    "E": (20, 17, 24),     # eyes, nose, mouth
     "N": (156, 101, 70),   # deep shade
     "D": (198, 138, 82),   # shade
     "M": (222, 170, 104),  # fur
@@ -128,18 +129,18 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
                 if in_head(x, y) and master[y][x] != "." and (y > 7 or master[y][x] != "O"):
                     inside = all(master[y + dy][x + dx] != "." for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
                     # Only the face features (dark pixels inside the head) go; the fur texture stays.
-                    if inside and master[y][x] == "O" and f.get(x + hx, y + hy) == "O":
+                    if inside and master[y][x] == "E" and f.get(x + hx, y + hy) == "E":
                         if not TAIL(x + hx - 9, y + hy - 9) or master[y + hy - 9][x + hx - 9] == ".":
                             f.put(x + hx, y + hy, "D" if y < 12 else "M")
     elif eyes != "open":
         for x, y in EYE_L + EYE_R:
-            f.put(x + hx, y + hy, "M" if master[y][x] == "O" else master[y][x])
+            f.put(x + hx, y + hy, "M" if master[y][x] == "E" else master[y][x])
         if eyes == "closed":
             marks = [(25, 13), (26, 13), (27, 13), (32, 13), (33, 13)]
         else:  # happy: ^ ^
             marks = [(26, 12), (25, 13), (27, 13), (33, 12), (32, 13), (34, 13)]
         for x, y in marks:
-            f.put(x + hx, y + hy, "O")
+            f.put(x + hx, y + hy, "E")
     if tongue and not faceless:
         mx, my = MOUTH[0] + hx, MOUTH[1] + hy
         for x, y, c in ((1, 1, "P"), (2, 1, "P"), (1, 2, "P"), (2, 2, "p"), (0, 1, "O"), (3, 1, "O"),
