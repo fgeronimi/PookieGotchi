@@ -16,6 +16,22 @@ gardant le même nom, la même taille et la même ancre.
 
 ## Pookie — `pookie/`
 
+Les PNG de Pookie sont **générés** par `tools/pookie/` : les retoucher à la main est
+possible, mais `draw.py` les écrase. La source, c'est `tools/pookie/master.txt`.
+
+- `master.txt` : le modèle 40×40 en lettres de palette, tiré d'une image de référence
+  (Pom fauve, queue enroulée au bout blanc).
+- `draw.py` : fabrique toutes les animations et les calques en déplaçant des régions du
+  modèle (tête, queue, pattes) et en changeant le visage. Les coordonnées des yeux, de la
+  bouche et des régions sont en tête du fichier : à revoir si le modèle change.
+- `pixelize.py` puis `master.py` : refaire le modèle depuis une nouvelle image (usage
+  en tête de chaque script).
+
+```sh
+python3 tools/pookie/draw.py              # réécrit assets/pookie/*.png
+python3 tools/pookie/draw.py preview.png  # + planche de toutes les animations
+```
+
 - Frames de **40×40**, affichées **×3** (120×120 à l'écran) : `"scale": 3` dans
   `manifest.json`, l'agrandissement se fait au build. Dessiner en 40×40 dans Aseprite et
   exporter à 100 %, jamais à 300 %.
@@ -70,7 +86,8 @@ barre d'état (32 px). Le sol commence à **y = 198** dans l'image.
 Ajouter une animation ou un objet : le déclarer dans `manifest.json`, puis l'utiliser
 dans `src/ui/` via `assets::Anim::…` ou `assets::prop::k…`.
 
-Régénérer les gabarits (écrase les PNG !). Le Pookie procédural est dessiné en 120×120
+Régénérer les gabarits procéduraux (écrase **tous** les PNG, Pookie compris : relancer
+`tools/pookie/draw.py` ensuite). Le Pookie procédural est dessiné en 120×120
 puis réduit au tiers ; le binaire doit avoir été compilé avec des PNG valides :
 
 ```sh
