@@ -93,6 +93,7 @@ Debug :
 | J | avancer de 3 jours |
 | D / N | avancer jusqu'à 12 h / 23 h |
 | O | overlay (vitesse, date du jeu, fps) |
+| A | enchaîne toutes les animations de Pookie, nues puis avec accessoires (A pour revenir au jeu, boutons bloqués pendant ce temps) |
 | P | capture PNG dans `screenshots/` |
 | Ctrl+1…6 | zoom de la fenêtre |
 
@@ -102,6 +103,7 @@ Variables d'environnement :
 - `POOKIE_START_HOUR=23` démarre à la prochaine occurrence de cette heure ;
 - `POOKIE_INPUT="O R O"` joue une séquence de boutons au démarrage (`L R O V` = Gauche,
   Droite, OK, Love ; `.` = attente ; `#` = OK + Gauche maintenus pendant un pas) ;
+- `POOKIE_GALLERY=1` démarre directement sur l'enchaînement des animations (touche A) ;
 - `POOKIE_SNAPSHOT=out.png` joue la séquence, rend quelques frames, enregistre l'image et quitte.
 
 ```sh

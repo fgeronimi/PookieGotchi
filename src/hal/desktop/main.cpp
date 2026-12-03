@@ -23,6 +23,7 @@ void registerMappings() {
   Panel_sdl::addKeyCodeMapping(SDLK_n, kNight);
   Panel_sdl::addKeyCodeMapping(SDLK_p, kCapture);
   Panel_sdl::addKeyCodeMapping(SDLK_o, kOverlay);
+  Panel_sdl::addKeyCodeMapping(SDLK_a, kGallery);
 }
 
 }  // namespace keys

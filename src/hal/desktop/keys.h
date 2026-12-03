@@ -18,6 +18,7 @@ constexpr uint8_t kDay = 113;
 constexpr uint8_t kNight = 114;
 constexpr uint8_t kCapture = 115;
 constexpr uint8_t kOverlay = 116;
+constexpr uint8_t kGallery = 117;
 
 constexpr uint8_t kPinCount = 128;
 

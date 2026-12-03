@@ -271,6 +271,7 @@ def emit(manifest, stamp, layers, animations, props, backgrounds):
         "",
         "enum class Anim : uint8_t { " + ", ".join(camel(n) for n, _, _ in animations) + " };",
         f"constexpr uint8_t kAnimCount = {len(animations)};",
+        "constexpr const char* kAnimNames[kAnimCount] = {" + ", ".join(f'"{n}"' for n, _, _ in animations) + "};",
         "enum class Layer : uint8_t { " + ", ".join(camel(l) for l in layers) + " };",
         f"constexpr uint8_t kLayerCount = {len(layers)};",
         "",

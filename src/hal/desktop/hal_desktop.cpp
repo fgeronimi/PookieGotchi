@@ -1,4 +1,5 @@
 #include "hal/hal.h"
+#include "hal/desktop/gallery.h"
 #include "hal/desktop/keys.h"
 #include "input/buttons.h"
 
@@ -188,6 +189,7 @@ void handleDebugKeys(lgfx::LGFX_Sprite& frame) {
   if (gKeys.pressed(keys::kDay)) gClock.jumpToNextHour(12);
   if (gKeys.pressed(keys::kNight)) gClock.jumpToNextHour(23);
   if (gKeys.pressed(keys::kOverlay)) gOverlay = !gOverlay;
+  if (gKeys.pressed(keys::kGallery)) gallery::toggle(lgfx::millis());
   if (gKeys.pressed(keys::kCapture)) captureFrame(frame);
 }
 
@@ -198,6 +200,7 @@ namespace hal {
 void begin() {
   gClock.realAnchorMs = gClock.gameAnchorMs = DebugClock::realNowMs();
   if (const char* hour = getenv("POOKIE_START_HOUR")) gClock.jumpToNextHour(atoi(hour));
+  if (getenv("POOKIE_GALLERY")) gallery::toggle(lgfx::millis());
   gDisplay.init();
 
   SDL_InitSubSystem(SDL_INIT_AUDIO);
@@ -214,6 +217,7 @@ lgfx::LovyanGFX& display() { return gDisplay; }
 
 void present(lgfx::LGFX_Sprite& frame) {
   // Capture before the overlay and dimming so screenshots show what the device shows.
+  gallery::draw(frame, lgfx::millis());
   handleDebugKeys(frame);
   ++gFrameCount;
   snapshotIfRequested(frame);
@@ -226,6 +230,7 @@ void setBacklight(uint8_t level) { gBacklight = level; }
 void setDebugText(const char* text) { gDebugText = text; }
 
 uint8_t buttons() {
+  if (gallery::active()) return 0;
   uint8_t mask = 0;
   if (!lgfx::gpio_in(keys::kLeft)) mask |= input::maskOf(input::Button::Left);
   if (!lgfx::gpio_in(keys::kOk)) mask |= input::maskOf(input::Button::Ok);
