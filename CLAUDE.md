@@ -15,6 +15,7 @@ pio run -e emulator -t exec     # compile et lance l'émulateur (SDL2 via Homebr
 pio test -e test                # tests de la logique pure
 pio run -e esp32c3              # vérifie que le firmware compile
 tools/web/build.sh              # version navigateur (Emscripten, hors PlatformIO)
+python3 tools/readme/captures.py # refait les images du README (docs/media/), après un build emulator
 POOKIE_START_HOUR=12 POOKIE_INPUT="OLO" POOKIE_SNAPSHOT=out.png .pio/build/emulator/program
 ```
 

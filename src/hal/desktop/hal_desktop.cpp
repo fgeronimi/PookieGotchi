@@ -159,6 +159,20 @@ void snapshotIfRequested(lgfx::LGFX_Sprite& frame) {
   exit(0);
 }
 
+// POOKIE_RECORD=dir: save the first POOKIE_FRAMES frames (default 90, 3 s) as
+// dir/0001.png... while the input script plays, then quit. Feeds the README's captures.
+void recordIfRequested(lgfx::LGFX_Sprite& frame) {
+  static const char* dir = getenv("POOKIE_RECORD");
+  static const int count = getenv("POOKIE_FRAMES") ? atoi(getenv("POOKIE_FRAMES")) : 90;
+  if (!dir) return;
+  const int index = gFrameCount;
+  std::filesystem::create_directories(dir);
+  char path[512];
+  snprintf(path, sizeof(path), "%s/%04d.png", dir, index);
+  writePng(frame, path);
+  if (index >= count) exit(0);
+}
+
 void drawOverlay(lgfx::LGFX_Sprite& frame) {
   static uint32_t lastMs = 0;
   static float fps = 0;
@@ -219,6 +233,7 @@ void present(lgfx::LGFX_Sprite& frame) {
   handleDebugKeys(frame);
   ++gFrameCount;
   snapshotIfRequested(frame);
+  recordIfRequested(frame);
   if (gBacklight < 255) frame.fillRectAlpha(0, 0, kScreenWidth, kScreenHeight, 255 - gBacklight, TFT_BLACK);
   if (gOverlay) drawOverlay(frame);
   frame.pushSprite(&gDisplay, 0, 0);

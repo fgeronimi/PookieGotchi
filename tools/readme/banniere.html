@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- The README banner, shot by captures.py next to ecran-jour.png and ecran-nuit.png. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --case: #f3c98b; --edge: #b9874a; --ink: #4a2e1a; }
+  html, body { margin: 0; width: 1280px; height: 440px; overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: space-between; padding: 0 90px;
+    box-sizing: border-box; color: var(--ink); font-family: ui-rounded, system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 78% 50%, #ffe3b8 0, transparent 55%),
+      repeating-linear-gradient(90deg, #fbf3e6 0 46px, #f7ead6 46px 48px);
+  }
+  h1 { margin: 0; font-size: 92px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+  h1 span { color: #e0707c; }
+  p { margin: 22px 0 0; font-size: 28px; font-weight: 600; line-height: 1.35; max-width: 560px; }
+  .tags { margin-top: 26px; display: flex; gap: 10px; }
+  .tags b {
+    font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 99px;
+    background: #fff7ea; border: 2px solid var(--edge);
+  }
+  .devices { position: relative; width: 420px; height: 400px; }
+  .case {
+    position: absolute; top: 30px; background: var(--case); border: 3px solid var(--edge);
+    border-radius: 26px; padding: 14px 14px 46px; box-shadow: 0 8px 0 var(--edge), 0 16px 30px #0003;
+  }
+  .case::after {
+    content: ""; position: absolute; left: 50%; bottom: 14px; width: 120px; height: 18px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, #fff7ea 7px, var(--ink) 8px, transparent 9px) 0 0 / 30px 18px repeat-x;
+  }
+  .case img { display: block; width: 180px; image-rendering: pixelated; border: 3px solid var(--ink); border-radius: 10px; }
+  .night { left: 0; transform: rotate(-7deg); }
+  .day { right: 0; top: 10px; transform: rotate(5deg); }
+</style>
+</head>
+<body>
+  <div>
+    <h1>Pookie<span>Gotchi</span></h1>
+    <p>Un tamagotchi DIY sur ESP32-C3, où l'on élève Pookie, un loulou de Poméranie.</p>
+    <div class="tags"><b>pixel art</b><b>temps réel</b><b>pas de mort</b><b>jouable en ligne</b></div>
+  </div>
+  <div class="devices">
+    <div class="case night"><img src="ecran-nuit.png" alt=""></div>
+    <div class="case day"><img src="ecran-jour.png" alt=""></div>
+  </div>
+</body>
+</html>
