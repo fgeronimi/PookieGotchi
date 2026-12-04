@@ -25,6 +25,7 @@
   },
   "backgrounds": {
     "size": [240, 248],
+    "scale": 2,
     "names": ["day", "night"]
   },
   "budget_bytes": 1572864

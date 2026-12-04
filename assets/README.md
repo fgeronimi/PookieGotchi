@@ -88,8 +88,14 @@ taille, la réduction d'une image laisse des formes cabossées.
 
 ## Décors — `backgrounds/`
 
-`day.png` et `night.png` : **240×248**, entièrement opaques. Ils couvrent l'écran sous la
-barre d'état (32 px). Le sol commence à **y = 198** dans l'image.
+`day.png` et `night.png` : **120×124**, affichés **×2** (240×248, `"scale": 2`), entièrement
+opaques. Ils couvrent l'écran sous la barre d'état (32 px). Les pattes de Pookie se posent
+sur la ligne **y = 99** de l'image : la plinthe est un peu au-dessus (y = 88) pour qu'il
+se tienne sur le parquet.
+
+Tirés de deux images générées de la même pièce par `tools/pookie/room.py` : il efface le
+chien qu'elles contenaient, retire une bande de mur vide pour passer du portrait au presque
+carré, et réduit à 24-32 couleurs. Ses coordonnées sont celles de ces images.
 
 ## Workflow
 

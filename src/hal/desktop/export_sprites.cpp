@@ -18,7 +18,7 @@ using placeholder::Pose;
 
 constexpr uint16_t kKey = 0xF81F;  // magenta, read as transparent by the converter
 constexpr int kFrame = 120;
-// Pookie and prop PNGs are drawn at 1/kScale and upscaled by tools/sprites.py ("scale" in the manifest).
+// Pookie, prop and background PNGs are drawn at 1/kScale and upscaled by tools/sprites.py ("scale" in the manifest).
 constexpr int kScale = 2;
 
 struct Frame {
@@ -146,7 +146,7 @@ bool exportPlaceholderSprites(const char* dir) {
   for (bool night : {false, true}) {
     auto bg = canvas(240, 248, 0);
     placeholder::drawRoom(bg, night, 0);
-    ok &= save(bg, root + (night ? "/backgrounds/night.png" : "/backgrounds/day.png"));
+    ok &= saveShrunk(bg, root + (night ? "/backgrounds/night.png" : "/backgrounds/day.png"));
   }
   return ok;
 }

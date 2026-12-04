@@ -239,12 +239,14 @@ def collect(manifest):
 
     backgrounds = []
     bw, bh = manifest["backgrounds"]["size"]
+    bg_scale = manifest["backgrounds"].get("scale", 1)
     for name in manifest["backgrounds"]["names"]:
         path = ASSETS / "backgrounds" / f"{name}.png"
         w, h, rows = read_png(path)
-        if (w, h) != (bw, bh):
-            raise AssetError(f"{path}: {w}×{h} au lieu de {bw}×{bh}")
-        pixels = crop(rows, 0, 0, w, h)
+        if (w * bg_scale, h * bg_scale) != (bw, bh):
+            raise AssetError(f"{path}: {w}×{h} au lieu de {bw // bg_scale}×{bh // bg_scale}"
+                             f" (affiché ×{bg_scale} en {bw}×{bh})")
+        pixels = upscale(crop(rows, 0, 0, w, h), bg_scale)
         if any(p is TRANSPARENT for row in pixels for p in row):
             raise AssetError(f"{path}: un décor doit être entièrement opaque")
         backgrounds.append((name, Image(f"k{camel(name)}", path, pixels)))
