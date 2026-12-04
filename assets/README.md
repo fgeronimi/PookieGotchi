@@ -1,9 +1,8 @@
 # Sprites
 
 Les PNG de ce dossier sont convertis au build par `tools/sprites.py` en RGB565 compressé
-(RLE), dans `src/assets/generated/` (non versionné). Les fichiers actuels sont des
-**gabarits** générés à partir du Pookie procédural : il suffit de dessiner par-dessus en
-gardant le même nom, la même taille et la même ancre.
+(RLE), dans `src/assets/generated/` (non versionné). Pour remplacer un dessin, garder le
+même nom, la même taille et la même ancre.
 
 ## Règles communes
 
@@ -106,11 +105,3 @@ carré, et réduit à 24-32 couleurs. Ses coordonnées sont celles de ces images
 
 Ajouter une animation ou un objet : le déclarer dans `manifest.json`, puis l'utiliser
 dans `src/ui/` via `assets::Anim::…` ou `assets::prop::k…`.
-
-Régénérer les gabarits procéduraux (écrase **tous** les PNG, Pookie compris : relancer
-`tools/pookie/draw.py` ensuite). Le Pookie procédural est dessiné en 120×120
-puis réduit de moitié ; le binaire doit avoir été compilé avec des PNG valides :
-
-```sh
-POOKIE_EXPORT_SPRITES=assets .pio/build/emulator/program
-```

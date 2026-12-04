@@ -57,7 +57,7 @@ maximum, jamais la nuit) et icône persistante.
 - Budget animations (~30 frames) : idle 4, marche 4, mange 4, joue 4, content 4,
   boude 2, dort 2, brossage 3, retrouvailles 3. Plus gamelle, balle, os doré, touffe,
   accessoires, icônes, 2 décors (jour, nuit).
-- Sprites dessinés par François ; placeholder animé en attendant.
+- Sprites dessinés par François (Pookie et objets en pixel art, décors d'après des images générées).
 - Interface en icônes, rares textes en français codés en dur.
 
 ## Technique
