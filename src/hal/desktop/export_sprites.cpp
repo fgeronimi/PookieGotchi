@@ -18,7 +18,7 @@ using placeholder::Pose;
 
 constexpr uint16_t kKey = 0xF81F;  // magenta, read as transparent by the converter
 constexpr int kFrame = 120;
-// Pookie PNGs are drawn at 1/kScale and upscaled by tools/sprites.py ("scale" in the manifest).
+// Pookie and prop PNGs are drawn at 1/kScale and upscaled by tools/sprites.py ("scale" in the manifest).
 constexpr int kScale = 2;
 
 struct Frame {
@@ -80,6 +80,11 @@ lgfx::LGFX_Sprite shrink(lgfx::LGFX_Sprite& big) {
   return small;
 }
 
+bool saveShrunk(lgfx::LGFX_Sprite& big, const std::string& path) {
+  auto small = shrink(big);
+  return save(small, path);
+}
+
 bool exportAnim(const Anim& anim, Layer layer, const std::string& path) {
   auto sheet = canvas(kFrame * int(anim.frames.size()), kFrame);
   for (size_t i = 0; i < anim.frames.size(); ++i) {
@@ -99,8 +104,7 @@ bool exportAnim(const Anim& anim, Layer layer, const std::string& path) {
     placeholder::drawPookie(sheet, p);
   }
   sheet.clearClipRect();
-  auto small = shrink(sheet);
-  return save(small, path);
+  return saveShrunk(sheet, path);
 }
 
 }  // namespace
@@ -121,23 +125,23 @@ bool exportPlaceholderSprites(const char* dir) {
 
   auto bowl = canvas(24, 16);
   ui::icon::bowl(bowl, 12, 8, ui::rgb(90, 150, 220));
-  ok &= save(bowl, root + "/props/bowl.png");
+  ok &= saveShrunk(bowl, root + "/props/bowl.png");
 
   auto ball = canvas(20, 20);
   ui::icon::ball(ball, 10, 10, 8, ui::rgb(70, 160, 230));
-  ok &= save(ball, root + "/props/ball.png");
+  ok &= saveShrunk(ball, root + "/props/ball.png");
 
   auto bone = canvas(28, 14);
   ui::icon::bone(bone, 14, 7, ui::rgb(250, 200, 40));
-  ok &= save(bone, root + "/props/bone.png");
+  ok &= saveShrunk(bone, root + "/props/bone.png");
 
   auto tuft = canvas(22, 14);
   placeholder::drawTuft(tuft, 11, 6);
-  ok &= save(tuft, root + "/props/tuft.png");
+  ok &= saveShrunk(tuft, root + "/props/tuft.png");
 
   auto basket = canvas(104, 32);
   placeholder::drawBasket(basket, 52, 12);
-  ok &= save(basket, root + "/props/basket.png");
+  ok &= saveShrunk(basket, root + "/props/basket.png");
 
   for (bool night : {false, true}) {
     auto bg = canvas(240, 248, 0);

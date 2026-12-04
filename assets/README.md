@@ -70,15 +70,21 @@ Dans Aseprite : un calque par accessoire, exporté séparément.
 
 ## Objets — `props/`
 
-Dessinés centrés, 120×120 au plus.
+Dessinés en **demi-taille**, affichés **×2** comme Pookie (`"scale": 2` du bloc `props`),
+60×60 au plus, rognés au plus près.
 
-| Fichier | Taille actuelle | Usage |
+| Fichier | Taille | Usage |
 |---|---|---|
-| `bowl.png` | 24×16 | gamelle (posée au sol devant Pookie) |
-| `ball.png` | 20×20 | balle (jeu, mini-jeu) |
-| `bone.png` | 28×14 | os doré du mini-jeu |
-| `tuft.png` | 22×14 | touffe de poils au sol |
-| `basket.png` | 104×32 | panier, accessoire débloqué |
+| `bowl.png` | 22×15 | gamelle (posée au sol devant Pookie) |
+| `ball.png` | 12×12 | balle (jeu, mini-jeu) |
+| `bone.png` | 20×10 | os doré du mini-jeu |
+| `tuft.png` | 13×10 | touffe de poils au sol |
+| `basket.png` | 49×29 | panier, accessoire débloqué |
+
+Gamelle, touffe et panier sont découpés dans une planche générée par
+`tools/pookie/prop.py` (usage en tête du script : il réduit et remet le contour brun de
+Pookie). Balle et os sont dessinés à la main dans `tools/pookie/small_props.py` : à cette
+taille, la réduction d'une image laisse des formes cabossées.
 
 ## Décors — `backgrounds/`
 

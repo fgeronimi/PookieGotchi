@@ -156,7 +156,7 @@ void miniGame(lgfx::LovyanGFX& g, const control::MiniGame& game, uint32_t nowMs)
   char score[16];
   snprintf(score, sizeof(score), "%d", game.score());
   g.fillRoundRect(kW - 58, top + 12, 50, 26, 13, color::kBar);
-  icon::ball(g, kW - 44, top + 25, 6, rgb(70, 160, 230));
+  icon::ball(g, kW - 44, top + 25, 6, rgb(226, 86, 92));  // the colour of the ball sprite
   text::draw(g, score, kW - 16, top + 25, color::kText, Align::Right);
 }
 

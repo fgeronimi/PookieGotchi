@@ -53,8 +53,8 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
   Contraintes pour dessiner : `assets/README.md`. `tools/sprites.py` (stdlib seule,
   décodeur PNG maison) les convertit en `src/assets/generated/` à chaque build via le
   hook `tools/pio_sprites.py` ; ce dossier est ignoré par git, ne jamais l'éditer.
-  Pookie est dessiné en 60×60 et agrandi ×2 au build (`scale` du manifest) : le code
-  ne voit que du 120×120. Tests du script : `python3 -m unittest discover -s tools`.
+  Pookie (60×60) et les objets sont dessinés en demi-taille et agrandis ×2 au build (`scale`
+  du manifest) : le code ne voit que la taille affichée. Tests du script : `python3 -m unittest discover -s tools`.
   Les PNG de Pookie sont générés par `tools/pookie/draw.py` depuis `master.txt` : modifier
   le modèle ou le script, pas les PNG.
 - `src/placeholder/` : le Pookie et le salon procéduraux d'origine, uniquement pour

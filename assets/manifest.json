@@ -20,6 +20,7 @@
   },
   "props": {
     "max": [120, 120],
+    "scale": 2,
     "names": ["bowl", "ball", "bone", "tuft", "basket"]
   },
   "backgrounds": {

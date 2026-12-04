@@ -229,12 +229,13 @@ def collect(manifest):
 
     props = []
     max_w, max_h = manifest["props"]["max"]
+    prop_scale = manifest["props"].get("scale", 1)
     for name in manifest["props"]["names"]:
         path = ASSETS / "props" / f"{name}.png"
         w, h, rows = read_png(path)
-        if w > max_w or h > max_h:
-            raise AssetError(f"{path}: {w}×{h} dépasse {max_w}×{max_h}")
-        props.append((name, Image(f"k{camel(name)}", path, crop(rows, 0, 0, w, h))))
+        if w * prop_scale > max_w or h * prop_scale > max_h:
+            raise AssetError(f"{path}: {w}×{h} affiché ×{prop_scale} dépasse {max_w}×{max_h}")
+        props.append((name, Image(f"k{camel(name)}", path, upscale(crop(rows, 0, 0, w, h), prop_scale))))
 
     backgrounds = []
     bw, bh = manifest["backgrounds"]["size"]
