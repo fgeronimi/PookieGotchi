@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>PookieGotchi</title>
+<style>
+  :root { --case: #f3c98b; --edge: #b9874a; --ink: #4a2e1a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    min-height: 100svh; padding: 20px 0;
+    background: #fbf3e6; color: var(--ink); font: 15px/1.4 system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  }
+  .case {
+    background: var(--case); border: 3px solid var(--edge); border-radius: 36px;
+    padding: 22px 22px 26px; box-shadow: 0 10px 0 var(--edge), 0 18px 40px #0002;
+  }
+  canvas {
+    /* The whole case (screen, buttons, help) must fit a laptop screen's height too. */
+    display: block; width: min(480px, 78vw, (100svh - 330px) * 240 / 280); min-width: 200px; aspect-ratio: 240 / 280;
+    margin: 0 auto;
+    image-rendering: pixelated; border-radius: 14px; border: 4px solid var(--ink); background: #000;
+  }
+  .buttons { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; padding: 0 6px; }
+  button {
+    width: clamp(44px, min(15vw, 9svh), 76px); aspect-ratio: 1; border-radius: 50%;
+    border: 3px solid var(--ink); background: #fff7ea; color: var(--ink);
+    font: 700 clamp(15px, 4vw, 20px) system-ui, sans-serif; box-shadow: 0 5px 0 var(--ink);
+    cursor: pointer; touch-action: none;
+  }
+  button.love { background: #f6a6ae; }
+  /* Text sits heavier than the ◀ ▶ ♥ glyphs: smaller and lighter to match them. */
+  button.ok { font-size: clamp(11px, min(3vw, 1.8svh), 14px); font-weight: 600; letter-spacing: 0.06em; }
+  button.down { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  p { margin: 0; text-align: center; max-width: 34em; padding: 0 12px; }
+  kbd { border: 1px solid var(--edge); border-radius: 4px; padding: 0 5px; background: #fff; }
+  a { color: inherit; }
+  #status { min-height: 1.4em; }
+</style>
+</head>
+<body>
+<div class="case">
+  <canvas id="screen" width="240" height="280"></canvas>
+  <div class="buttons">
+    <button data-button="0" aria-label="Gauche">◀</button>
+    <button data-button="1" aria-label="OK" class="ok">OK</button>
+    <button data-button="2" aria-label="Droite">▶</button>
+    <button data-button="3" aria-label="Câlin" class="love">♥</button>
+  </div>
+</div>
+<p id="status">Chargement…</p>
+<p>Clavier : <kbd>←</kbd> <kbd>Entrée</kbd> <kbd>→</kbd> <kbd>Espace</kbd> (câlin).
+  Pookie vit à l'heure de ton navigateur et l'attend même onglet fermé : sa sauvegarde reste dans ce navigateur.</p>
+<p><a href="https://github.com/fgeronimi/PookieGotchi">Le code et le boîtier</a></p>
+
+<script>
+  const canvas = document.getElementById("screen");
+  const status = document.getElementById("status");
+  const KEYS = { ArrowLeft: 0, Enter: 1, ArrowRight: 2, " ": 3 };
+  const held = new Set();
+
+  var Module = {
+    pookieScreen: canvas.getContext("2d"),
+    onRuntimeInitialized() { status.textContent = ""; },
+    printErr(text) { console.warn(text); },
+  };
+
+  // Browsers only let sound start from a user gesture.
+  function wakeAudio() {
+    if (!Module.pookieAudio) Module.pookieAudio = new AudioContext();
+    if (Module.pookieAudio.state === "suspended") Module.pookieAudio.resume();
+  }
+
+  function setButton(index, down, source) {
+    const id = source + index;
+    if (down === held.has(id)) return;
+    down ? held.add(id) : held.delete(id);
+    const pressed = [...held].some((h) => h.endsWith(String(index)));
+    document.querySelector(`[data-button="${index}"]`).classList.toggle("down", pressed);
+    if (Module._pookie_set_button) Module._pookie_set_button(index, pressed ? 1 : 0);
+  }
+
+  function releaseAll() {
+    for (const id of [...held]) setButton(Number(id.slice(-1)), false, id.slice(0, -1));
+  }
+
+  addEventListener("keydown", (e) => {
+    if (!(e.key in KEYS)) return;
+    e.preventDefault();
+    wakeAudio();
+    setButton(KEYS[e.key], true, "k");
+  });
+  addEventListener("keyup", (e) => {
+    if (e.key in KEYS) setButton(KEYS[e.key], false, "k");
+  });
+  addEventListener("blur", releaseAll);
+
+  for (const el of document.querySelectorAll("[data-button]")) {
+    const index = Number(el.dataset.button);
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      // Keeps the press when the finger slides off the button; the press counts either way.
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      wakeAudio();
+      setButton(index, true, "p" + e.pointerId + ":");
+    });
+    for (const type of ["pointerup", "pointercancel"]) {
+      el.addEventListener(type, (e) => setButton(index, false, "p" + e.pointerId + ":"));
+    }
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+</script>
+<script src="pookie.js" onerror="status.textContent = 'Impossible de charger le jeu.'"></script>
+</body>
+</html>

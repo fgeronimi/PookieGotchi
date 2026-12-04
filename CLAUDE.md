@@ -14,6 +14,7 @@ Ne pas proposer de tester sur la carte avant M6.
 pio run -e emulator -t exec     # compile et lance l'émulateur (SDL2 via Homebrew)
 pio test -e test                # tests de la logique pure
 pio run -e esp32c3              # vérifie que le firmware compile
+tools/web/build.sh              # version navigateur (Emscripten, hors PlatformIO)
 POOKIE_START_HOUR=12 POOKIE_INPUT="OLO" POOKIE_SNAPSHOT=out.png .pio/build/emulator/program
 ```
 
@@ -39,6 +40,10 @@ L'émulateur ouvre une fenêtre : depuis un sandbox, il quitte sans rien affiche
   (`desktop/` SDL2, `esp32/`). Chacune a son `main.cpp` qui appelle `app::setup/loop`.
   Les outils de debug (horloge accélérée, overlay, captures) vivent entièrement dans
   `hal/desktop/` : le reste du code ne sait pas qu'ils existent.
+  `hal/web/` : la version navigateur, compilée par `tools/web/build.sh` (PlatformIO n'a pas
+  d'Emscripten) et publiée sur Pages ; la page `web/index.html` fait écran, boutons et son.
+  Exclu des envs `emulator` et `esp32c3`. La boucle est cadencée par le navigateur :
+  `hal::sleepMs` ne bloque pas.
 - `src/control/` : écrans, menu, rétroéclairage, reset caché, messages. C++ pur et testé :
   appelle les actions du jeu, expose un état que l'UI dessine et des « cues » que l'app
   traduit en sons. Toute règle d'interaction va ici, pas dans `ui/`. `minigame.*` : la

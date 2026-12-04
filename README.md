@@ -9,6 +9,9 @@ on s'occupe de lui : bien traité, il débloque des accessoires, et négligé, i
 > 🚧 Projet en cours. Le firmware est développé dans un émulateur desktop en attendant le
 > matériel. Voir le [plan](docs/plan.md) et les [jalons](https://github.com/fgeronimi/PookieGotchi/issues).
 
+**[Jouer dans le navigateur](https://fgeronimi.github.io/PookieGotchi/)** : le même jeu, compilé en
+WebAssembly. La sauvegarde reste dans le navigateur.
+
 ## Matériel
 
 | Pièce | Détail |
@@ -54,6 +57,10 @@ brew install platformio sdl2
 | `pio run -e emulator -t exec` | compile et lance l'émulateur |
 | `pio test -e test` | lance les tests de la logique de jeu |
 | `pio run -e esp32c3 -t upload` | flashe la carte |
+| `tools/web/build.sh` | version navigateur dans `build/web/` (Emscripten : `brew install emscripten`) |
+
+La version navigateur se teste avec `python3 -m http.server -d build/web`. Elle est publiée
+sur GitHub Pages à chaque push sur `main`.
 
 ### Sprites
 

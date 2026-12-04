@@ -83,8 +83,6 @@ void begin() {
   gDisplay.init();
 }
 
-lgfx::LovyanGFX& display() { return gDisplay; }
-
 void present(lgfx::LGFX_Sprite& frame) { frame.pushSprite(&gDisplay, 0, 0); }
 
 void setBacklight(uint8_t level) { gDisplay.setBrightness(level); }

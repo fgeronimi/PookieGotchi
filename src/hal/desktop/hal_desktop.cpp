@@ -213,8 +213,6 @@ void begin() {
   if (gAudio) SDL_PauseAudioDevice(gAudio, 0);
 }
 
-lgfx::LovyanGFX& display() { return gDisplay; }
-
 void present(lgfx::LGFX_Sprite& frame) {
   // Capture before the overlay and dimming so screenshots show what the device shows.
   gallery::draw(frame, lgfx::millis());

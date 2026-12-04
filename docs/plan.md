@@ -99,5 +99,4 @@ M1 et M2 n'ont aucune dépendance entre eux.
 ## Hors v1
 
 - Batterie LiPo + TP4056 (dos de boîtier à refaire).
-- Build WASM de l'émulateur jouable sur GitHub Pages.
 - Stades chiot/jeune/adulte, crottes, maladie, OTA, i18n.

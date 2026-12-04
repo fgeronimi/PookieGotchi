@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-// One implementation per environment: hal/desktop (SDL2) or hal/esp32.
+// One implementation per environment: hal/desktop (SDL2), hal/web (browser) or hal/esp32.
 namespace hal {
 
 constexpr int kScreenWidth = 240;
@@ -13,7 +13,6 @@ constexpr int kScreenHeight = 280;
 
 void begin();
 
-lgfx::LovyanGFX& display();
 // Sends a full frame. Desktop also applies backlight, debug overlay and capture here.
 void present(lgfx::LGFX_Sprite& frame);
 void setBacklight(uint8_t level);
