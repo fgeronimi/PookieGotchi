@@ -32,6 +32,13 @@ void Controller::update(const input::Buttons& b, uint32_t nowMs, int64_t now, ga
 
   react(pet.takeEvents(), nowMs);
 
+  // Falling asleep or waking up, whatever the cause (night, nap, exhaustion): he yawns.
+  // Not at boot: he was already in that state.
+  const bool asleep = pet.asleep(now);
+  if (sleepKnown_ && asleep != wasAsleep_) startActivity(Activity::Yawning, nowMs);
+  sleepKnown_ = true;
+  wasAsleep_ = asleep;
+
   if (anyPressed(b)) {
     // A press on a dark screen only lights it up; acting blind would be confusing.
     if (backlight(nowMs, night) == backlight::kOff) screenWasOff_ = true;

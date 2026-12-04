@@ -24,8 +24,10 @@ possible, mais `draw.py` les écrase. La source, c'est `tools/pookie/master.txt`
 - `draw.py` : fabrique toutes les animations et les calques en déplaçant des régions du
   modèle (tête, queue, pattes) et en changeant le visage. Les coordonnées des yeux, de la
   bouche et des régions sont en tête du fichier : à revoir si le modèle change.
-- `tired.txt` : un second modèle (oreilles couchées, tête basse) pour `tired`, tiré d'une
-  autre image : ces formes ne s'obtiennent pas en déplaçant des morceaux du premier.
+- `tired.txt`, `sleep.txt`, `yawn.txt` : les poses qui ne s'obtiennent pas en déplaçant des
+  morceaux du modèle (oreilles couchées, roulé en boule, gueule grande ouverte), chacune
+  tirée d'une autre image. Ces planches sortent plus sombres que la référence : éclaircir
+  le pelage d'un ou deux crans pour qu'il colle au modèle.
 - `pixelize.py` puis `master.py` : refaire le modèle depuis une nouvelle image (usage
   en tête de chaque script).
 
@@ -52,11 +54,12 @@ python3 tools/pookie/draw.py preview.png  # + planche de toutes les animations
 | `play.png` | 4 | 8 | joue, langue sortie |
 | `happy.png` | 4 | 8 | caresse : remue la queue |
 | `sulk.png` | 2 | 2 | boude, **vu de dos** |
-| `sleep.png` | 2 | 1 | couché, yeux fermés |
+| `sleep.png` | 2 | 1 | roulé en boule, respire (pas de collier visible) |
 | `brushed.png` | 3 | 6 | se fait brosser, aux anges |
 | `reunion.png` | 3 | 8 | retrouvailles |
 | `bark.png` | 4 | 6 | aboie (alerte d'une jauge) |
 | `tired.png` | 4 | 2 | fatigué : Faim, Joie ou Énergie sous 20 % |
+| `yawn.png` | 4 | 3 | bâille en s'endormant et au réveil |
 
 ### Accessoires (calques)
 

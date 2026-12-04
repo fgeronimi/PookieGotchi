@@ -234,6 +234,27 @@ static void nap_toggles_with_messages() {
   TEST_ASSERT_EQUAL_STRING("Debout !", r.ctl.toast(r.ms));
 }
 
+static void yawns_when_falling_asleep_and_waking_but_not_at_boot() {
+  Rig night(kMidnight);
+  night.settle();
+  TEST_ASSERT_NOT_EQUAL(int(Activity::Yawning), int(night.ctl.activity(night.ms)));
+
+  Rig r(kNoon);
+  r.tap(Button::Ok);
+  for (int i = 0; i < 3; ++i) r.tap(Button::Right);
+  r.tap(Button::Ok);
+  r.frame();
+  TEST_ASSERT_EQUAL(int(Activity::Yawning), int(r.ctl.activity(r.ms)));
+
+  r.wait(timing::kActivityMs);
+  TEST_ASSERT_EQUAL(int(Activity::None), int(r.ctl.activity(r.ms)));
+  r.tap(Button::Ok);
+  r.tap(Button::Ok);
+  r.frame();
+  TEST_ASSERT_FALSE(r.pet.napping());
+  TEST_ASSERT_EQUAL(int(Activity::Yawning), int(r.ctl.activity(r.ms)));
+}
+
 static void play_runs_the_minigame_then_rewards_the_score() {
   Rig r(kNoon);
   r.tap(Button::Ok);
@@ -293,5 +314,6 @@ int main() {
   RUN_TEST(actions_at_night_are_politely_refused);
   RUN_TEST(alert_barks_and_wakes_the_screen);
   RUN_TEST(nap_toggles_with_messages);
+  RUN_TEST(yawns_when_falling_asleep_and_waking_but_not_at_boot);
   return UNITY_END();
 }

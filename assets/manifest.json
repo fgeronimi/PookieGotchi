@@ -14,7 +14,8 @@
       "brushed": {"frames": 3, "fps": 6},
       "reunion": {"frames": 3, "fps": 8},
       "bark": {"frames": 4, "fps": 6},
-      "tired": {"frames": 4, "fps": 2}
+      "tired": {"frames": 4, "fps": 2},
+      "yawn": {"frames": 4, "fps": 3}
     }
   },
   "props": {

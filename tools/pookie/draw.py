@@ -117,8 +117,8 @@ class Frame:
             self.put(x, y, "O")
 
 
-def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=False, drop_legs=False,
-            body_dy=0, faceless=False, collar=True, bark=False):
+def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=False, faceless=False,
+            collar=True, bark=False):
     """legs: (back_near, back_far, front_near, front_far) as (dx, dy) each."""
     f = Frame(master)
     legs = legs or ((0, 0),) * 4
@@ -129,20 +129,18 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
 
     hide = {"L": "M", "l": "m", "N": "D", "n": "d", "k": "n"} if faceless else None
     # Far legs behind, then body, near legs, tail and head on top.
-    if not drop_legs:
-        for p, (dx, dy) in ((leg_preds[1], legs[1]), (leg_preds[3], legs[3])):
-            f.region(p, dx, dy + body_dy, smear=False)
-    f.region(body, 0, body_dy, hide)
-    if not drop_legs:
-        for p, (dx, dy) in ((leg_preds[0], legs[0]), (leg_preds[2], legs[2])):
-            f.region(p, dx, dy + body_dy, smear=False)
-    hx, hy = head[0], head[1] + body_dy
+    for p, (dx, dy) in ((leg_preds[1], legs[1]), (leg_preds[3], legs[3])):
+        f.region(p, dx, dy, smear=False)
+    f.region(body, 0, 0, hide)
+    for p, (dx, dy) in ((leg_preds[0], legs[0]), (leg_preds[2], legs[2])):
+        f.region(p, dx, dy, smear=False)
+    hx, hy = head
     if faceless:
         f.region(in_head, hx, hy, hide)
         tx, ty = TAIL_ON_BACK
-        f.region(in_tail, tx + tail[0], ty + tail[1] + body_dy)
+        f.region(in_tail, tx + tail[0], ty + tail[1])
     else:
-        f.region(in_tail, tail[0], tail[1] + body_dy)
+        f.region(in_tail, tail[0], tail[1])
         f.region(in_head, hx, hy, hide)
 
     if faceless:
@@ -180,11 +178,6 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
                         (1, 3, "O"), (2, 3, "P"), (3, 3, "O"), (2, 4, "O")):
             f.put(mx + x, my + y, c)
 
-    if drop_legs:
-        for x in range(S):
-            for y in range(S):
-                if y > 44 + body_dy:
-                    f.px[y][x] = None
     f.edge()
 
     if collar and not faceless:
@@ -232,6 +225,35 @@ def tired(m, head=0, tail=0):
     return f
 
 
+# Other poses, each its own model from a reference (pixelize.py + master.py): these
+# shapes can't be had by moving parts of the master.
+def pose(m, lift=None, collar=None, bow=None):
+    """lift: (pred, dy) moves part of the pose; collar: (x0, x1, y, tag_x); bow: (x, y)."""
+    f = Frame(m)
+    pred, dy = lift or ((lambda x, y: False), 0)
+    f.region(lambda x, y: not pred(x, y))
+    f.region(pred, 0, dy)
+    f.edge()
+    if collar:
+        put_collar(f, *collar, 0, 0)
+    if bow:
+        put_bow(f, *bow, 0, 0)
+    return f
+
+
+def sleep(m):
+    """Curled up, no collar to see; the back rises with each breath."""
+    back = lambda x, y: y <= 44
+    return [pose(m, bow=(40, 29)), pose(m, lift=(back, -1), bow=(40, 28))]
+
+
+def yawn(m, y):
+    """Closes his eyes and stretches his neck, yawns wide, back to standing."""
+    c = lambda **k: compose(m, **k)
+    wide = pose(y, collar=(37, 53, 36, 45), bow=(42, 9))
+    return [c(eyes="closed", head=(0, -1)), wide, wide, c(eyes="closed")]
+
+
 def anims(m):
     c = lambda **k: compose(m, **k)
     step_a = ((-2, -1), (1, 0), (2, -2), (-1, 0))
@@ -250,8 +272,6 @@ def anims(m):
                   c(eyes="happy", tongue=True, tail=(2, 0)), c(eyes="happy", tongue=True)],
         "sulk": [c(faceless=True, collar=False, head=(0, 1)),
                  c(faceless=True, collar=False, head=(0, 2), tail=(2, 0))],
-        "sleep": [c(eyes="closed", drop_legs=True, body_dy=12, head=(0, 1)),
-                  c(eyes="closed", drop_legs=True, body_dy=12, head=(0, 1), tail=(0, 1))],
         "brushed": [c(eyes="happy", tongue=True, tail=(-1, 0)), c(eyes="happy", tongue=True, head=(0, 1)),
                     c(eyes="happy", tongue=True, tail=(2, 0))],
         "bark": [c(head=(0, -1), tail=(-1, 0)), c(head=(1, -2), bark=True, tail=(-2, 0), legs=brace),
@@ -274,10 +294,15 @@ def main(preview=None):
     all_anims = anims(load(HERE / "master.txt"))
     t = load(HERE / "tired.txt")
     all_anims["tired"] = [tired(t), tired(t, head=1), tired(t, head=1, tail=1), tired(t, tail=1)]
+    all_anims["sleep"] = sleep(load(HERE / "sleep.txt"))
+    all_anims["yawn"] = yawn(load(HERE / "master.txt"), load(HERE / "yawn.txt"))
     for name, frames in all_anims.items():
         write_png(out / f"{name}.png", sheet(frames, "px"))
-        if name != "sulk":
-            write_png(out / f"{name}.collar.png", sheet(frames, "collar"))
+        collar = out / f"{name}.collar.png"
+        if any(c for f in frames for row in f.collar for c in row):
+            write_png(collar, sheet(frames, "collar"))
+        else:  # no collar to see in that pose: no layer, the game draws nothing
+            collar.unlink(missing_ok=True)
         write_png(out / f"{name}.bow.png", sheet(frames, "bow"))
     if preview:
         z, bg, sep = 4, (250, 240, 220, 255), (180, 180, 180, 255)

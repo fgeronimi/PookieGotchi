@@ -33,6 +33,7 @@ constexpr uint16_t kDayShadow = rgb(170, 130, 85);
 constexpr uint16_t kNightShadow = rgb(32, 28, 52);
 
 Anim pickAnimation(Activity act, bool asleep, bool sulking, bool weary, bool walking, bool inMiniGame) {
+  if (act == Activity::Yawning) return Anim::Yawn;
   if (asleep) return Anim::Sleep;
   if (inMiniGame) return walking ? Anim::Walk : Anim::Play;
   switch (act) {

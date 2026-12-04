@@ -16,7 +16,7 @@ enum class MenuItem : uint8_t { Feed, Play, Brush, Nap, Status };
 constexpr uint8_t kMenuItemCount = 5;
 
 // What Pookie is busy doing, for the scene to animate.
-enum class Activity : uint8_t { None, Eating, Playing, Brushing, Petted, Barking, Ignoring, Reunion };
+enum class Activity : uint8_t { None, Eating, Playing, Brushing, Petted, Barking, Ignoring, Reunion, Yawning };
 
 // One-shot sound/feedback cues, bit flags.
 namespace cue {
@@ -97,6 +97,8 @@ class Controller {
   bool swallowOkRelease_ = false;
   bool comboFired_ = false;
   uint32_t lastWakeMs_ = 0;
+  bool sleepKnown_ = false;
+  bool wasAsleep_ = false;
   uint32_t cues_ = 0;
   bool dirty_ = false;
   MiniGame miniGame_;

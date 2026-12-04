@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from draw import FEET_Y, PALETTE, S  # noqa: E402
 from png import sprites  # noqa: E402
 
-LETTERS = "ONnDdMmLlWwg"
+LETTERS = "ONnDdMmLlWwgPp"  # P, p: an open mouth
 FUR = "NnDdMmLl"
 dist = lambda a, b: sum((p - q) ** 2 for p, q in zip(a, b))
 
