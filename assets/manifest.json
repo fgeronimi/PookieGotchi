@@ -12,7 +12,9 @@
       "sulk": {"frames": 2, "fps": 2},
       "sleep": {"frames": 2, "fps": 1},
       "brushed": {"frames": 3, "fps": 6},
-      "reunion": {"frames": 3, "fps": 8}
+      "reunion": {"frames": 3, "fps": 8},
+      "bark": {"frames": 4, "fps": 6},
+      "tired": {"frames": 4, "fps": 2}
     }
   },
   "props": {

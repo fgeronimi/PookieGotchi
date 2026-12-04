@@ -32,7 +32,7 @@ constexpr int kAnchorY = 116;
 constexpr uint16_t kDayShadow = rgb(170, 130, 85);
 constexpr uint16_t kNightShadow = rgb(32, 28, 52);
 
-Anim pickAnimation(Activity act, bool asleep, bool sulking, bool walking, bool inMiniGame) {
+Anim pickAnimation(Activity act, bool asleep, bool sulking, bool weary, bool walking, bool inMiniGame) {
   if (asleep) return Anim::Sleep;
   if (inMiniGame) return walking ? Anim::Walk : Anim::Play;
   switch (act) {
@@ -42,10 +42,12 @@ Anim pickAnimation(Activity act, bool asleep, bool sulking, bool walking, bool i
     case Activity::Petted: return Anim::Happy;
     case Activity::Reunion: return Anim::Reunion;
     case Activity::Ignoring: return Anim::Sulk;
+    case Activity::Barking: return Anim::Bark;
     default: break;
   }
   if (sulking) return Anim::Sulk;
-  return walking ? Anim::Walk : Anim::Idle;
+  if (walking) return Anim::Walk;
+  return weary ? Anim::Tired : Anim::Idle;
 }
 
 void drawPookie(lgfx::LovyanGFX& g, Anim anim, int x, int bob, bool facingRight, bool collar, bool bow,
@@ -160,7 +162,7 @@ void Scene::draw(lgfx::LovyanGFX& g, uint32_t nowMs, int64_t now, const control:
     const gfx::Image& bowl = assets::prop::kBowl;
     drawImage(g, bowl, x + dir * 62 - bowl.width / 2, kFloorY - bowl.height);
   }
-  const Anim anim = pickAnimation(act, asleep, pet.sulking(), walking_, inMiniGame);
+  const Anim anim = pickAnimation(act, asleep, pet.sulking(), pet.weary(), walking_, inMiniGame);
   drawPookie(g, anim, x, bob, facingRight_, pet.hasAccessory(Accessory::Collar), pet.hasAccessory(Accessory::Bow),
              nowMs);
 

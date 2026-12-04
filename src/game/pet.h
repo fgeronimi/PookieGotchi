@@ -70,6 +70,8 @@ class Pet {
   int32_t level(Gauge g) const { return s_.gauges[static_cast<uint8_t>(g)]; }
   uint8_t percent(Gauge g) const;
   bool isAlerting(Gauge g) const;
+  // Hungry, bored or exhausted: shows on Pookie himself. Grooming already shows as tufts.
+  bool weary() const;
   uint8_t relation() const { return s_.relation; }
   bool sulking() const;
   bool affectionate() const;

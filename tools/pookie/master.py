@@ -1,6 +1,8 @@
 """Step 2: pixelized reference -> master.txt (palette letters, mirrored to face right).
 
-    python3 tools/pookie/master.py pixelized.png > tools/pookie/master.txt
+    python3 tools/pookie/master.py pixelized.png [--facing-right] > tools/pookie/master.txt
+
+--facing-right: the reference already faces right, don't mirror it.
 
 Each colour goes to the nearest fur, tail-tip or outline colour of draw.py's palette.
 The silhouette gets a clean 1-px outline; dark pixels inside it (eyes, nose, creases) are
@@ -26,7 +28,8 @@ def letter(c):
 
 w, h, rows = sprites.read_png(Path(sys.argv[1]))
 assert (w, h) == (S, S), f"{w}×{h}, attendu {S}×{S}"
-g = [[letter(p[:3]) if p[3] >= 128 else "." for p in reversed(r)] for r in rows]  # face right
+mirror = "--facing-right" not in sys.argv
+g = [[letter(p[:3]) if p[3] >= 128 else "." for p in (reversed(r) if mirror else r)] for r in rows]
 
 # Feet on FEET_Y, body centred.
 ys = [y for y in range(S) if any(c != "." for c in g[y])]

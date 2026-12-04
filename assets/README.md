@@ -24,6 +24,8 @@ possible, mais `draw.py` les écrase. La source, c'est `tools/pookie/master.txt`
 - `draw.py` : fabrique toutes les animations et les calques en déplaçant des régions du
   modèle (tête, queue, pattes) et en changeant le visage. Les coordonnées des yeux, de la
   bouche et des régions sont en tête du fichier : à revoir si le modèle change.
+- `tired.txt` : un second modèle (oreilles couchées, tête basse) pour `tired`, tiré d'une
+  autre image : ces formes ne s'obtiennent pas en déplaçant des morceaux du premier.
 - `pixelize.py` puis `master.py` : refaire le modèle depuis une nouvelle image (usage
   en tête de chaque script).
 
@@ -53,6 +55,8 @@ python3 tools/pookie/draw.py preview.png  # + planche de toutes les animations
 | `sleep.png` | 2 | 1 | couché, yeux fermés |
 | `brushed.png` | 3 | 6 | se fait brosser, aux anges |
 | `reunion.png` | 3 | 8 | retrouvailles |
+| `bark.png` | 4 | 6 | aboie (alerte d'une jauge) |
+| `tired.png` | 4 | 2 | fatigué : Faim, Joie ou Énergie sous 20 % |
 
 ### Accessoires (calques)
 

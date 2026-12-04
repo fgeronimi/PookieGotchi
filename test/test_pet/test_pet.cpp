@@ -163,6 +163,14 @@ static void no_alert_at_night() {
   TEST_ASSERT_TRUE(p.isAlerting(Gauge::Food));
 }
 
+static void low_food_joy_or_energy_makes_him_weary_but_not_grooming() {
+  TEST_ASSERT_FALSE(fullPetAt(at(0, 10)).weary());
+  TEST_ASSERT_TRUE(petAt(at(0, 10), percent(19), kFull, kFull, kFull).weary());
+  TEST_ASSERT_TRUE(petAt(at(0, 10), kFull, percent(19), kFull, kFull).weary());
+  TEST_ASSERT_TRUE(petAt(at(0, 10), kFull, kFull, percent(19), kFull).weary());
+  TEST_ASSERT_FALSE(petAt(at(0, 10), kFull, kFull, kFull, 0).weary());
+}
+
 // --- Actions --------------------------------------------------------------
 
 static void feeding_fills_food_and_overfeeding_costs_relation() {
@@ -272,6 +280,7 @@ int main() {
   RUN_TEST(accessories_unlock_once_and_stay);
   RUN_TEST(alert_fires_at_most_once_an_hour);
   RUN_TEST(no_alert_at_night);
+  RUN_TEST(low_food_joy_or_energy_makes_him_weary_but_not_grooming);
   RUN_TEST(feeding_fills_food_and_overfeeding_costs_relation);
   RUN_TEST(actions_are_refused_while_asleep);
   RUN_TEST(caress_has_a_cooldown);

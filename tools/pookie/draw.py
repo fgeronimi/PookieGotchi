@@ -91,11 +91,11 @@ class Frame:
                     c = self.m[y][x]
                     if c not in ".O" and pred(x, y) and self.get(x + ox, y + oy) is None:
                         gap.setdefault((x + ox, y + oy), recolor.get(c, c) if recolor else c)
-        for _ in range(steps):
-            fill = [(x, y) for (x, y) in gap if self.get(x, y) is None and (
-                (self.get(x - 1, y) and self.get(x + 1, y)) or (self.get(x, y - 1) and self.get(x, y + 1)))]
-            for x, y in fill:
-                self.put(x, y, gap[x, y])
+        ux, uy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+        hit = lambda x, y, sx, sy: any(self.get(x + sx * k, y + sy * k) for k in range(1, steps + 1))
+        fill = [(x, y) for (x, y) in gap if hit(x, y, ux, uy) and hit(x, y, -ux, -uy)]
+        for x, y in fill:
+            self.put(x, y, gap[x, y])
 
     def _paint(self, pred, dx, dy, recolor):
         for y in range(S):
@@ -118,7 +118,7 @@ class Frame:
 
 
 def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=False, drop_legs=False,
-            body_dy=0, faceless=False, collar=True):
+            body_dy=0, faceless=False, collar=True, bark=False):
     """legs: (back_near, back_far, front_near, front_far) as (dx, dy) each."""
     f = Frame(master)
     legs = legs or ((0, 0),) * 4
@@ -166,6 +166,13 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
                 marks = [(x0 + 1, y0), (x0 + 2, y0), (x0, y0 + 1), (x1, y0 + 1), (x0, y0 + 2), (x1, y0 + 2)]
             for x, y in marks:
                 f.put(x + hx, y + hy, "E")
+    if bark and not faceless:  # mouth wide open under the nose
+        mx, my = MOUTH[0] + hx, MOUTH[1] + hy
+        rows = ["EEEEEE", "EppppE", "EpPPpE", ".EEEE."]
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != ".":
+                    f.put(mx - 1 + x, my + y, c)
     if tongue and not faceless:
         mx, my = MOUTH[0] + hx, MOUTH[1] + hy
         for x, y, c in ((0, 1, "O"), (1, 1, "P"), (2, 1, "P"), (3, 1, "P"), (4, 1, "O"),
@@ -181,23 +188,47 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
     f.edge()
 
     if collar and not faceless:
-        for x in range(36, 54):
-            f.put(x + hx, 28 + hy, "R", f.collar)
-            f.put(x + hx, 29 + hy, "r", f.collar)
-        for x, y in ((44, 29), (45, 29), (44, 30), (45, 30), (44, 31), (45, 31)):
-            f.put(x + hx, y + hy, "G", f.collar)
+        put_collar(f, 36, 53, 28, 44, hx, hy)
+    put_bow(f, *((39, 6) if not faceless else (38, 7)), hx, hy)
+    return f
+
+
+def put_collar(f, x0, x1, y, tag_x, dx, dy):
+    for x in range(x0, x1 + 1):
+        f.put(x + dx, y + dy, "R", f.collar)
+        f.put(x + dx, y + 1 + dy, "r", f.collar)
+    for x, ty in ((tag_x, 1), (tag_x + 1, 1), (tag_x, 2), (tag_x + 1, 2), (tag_x, 3), (tag_x + 1, 3)):
+        f.put(x + dx, y + ty + dy, "G", f.collar)
+
+
+def put_bow(f, bx, by, dx, dy):
     bow = ["BB...BB", "BbB.BbB", "BbbBbbB", "BbB.BbB", "BB...BB"]
-    bx, by = (39, 6) if not faceless else (38, 7)
     for y, row in enumerate(bow):
         for x, c in enumerate(row):
             if c != ".":
-                f.put(bx + x + hx, by + y + hy, c, f.bow)
+                f.put(bx + x + dx, by + y + dy, c, f.bow)
     for y in range(S):  # outline the bow so it reads on the fur
         for x in range(S):
             if f.bow[y][x] is None and any(
-                    0 <= x + dx < S and 0 <= y + dy < S and f.bow[y + dy][x + dx] in ("B", "b")
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    0 <= x + ox < S and 0 <= y + oy < S and f.bow[y + oy][x + ox] in ("B", "b")
+                    for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 f.bow[y][x] = "O"
+
+
+# Tired model (tired.txt, from another reference): ears flat, head hanging, eyes shut.
+TIRED_HEAD = lambda x, y: x >= 33 and y <= 46
+TIRED_TAIL = lambda x, y: x <= 24 and y <= 30
+
+
+def tired(m, head=0, tail=0):
+    """A slow sigh: the head sinks a little, the tail droops."""
+    f = Frame(m)
+    f.region(lambda x, y: not TIRED_HEAD(x, y) and not TIRED_TAIL(x, y))
+    f.region(TIRED_TAIL, 0, tail)
+    f.region(TIRED_HEAD, 0, head)
+    f.edge()
+    put_collar(f, 31, 41, 46, 37, 0, head)
+    put_bow(f, 37, 20, 0, head)
     return f
 
 
@@ -206,6 +237,7 @@ def anims(m):
     step_a = ((-2, -1), (1, 0), (2, -2), (-1, 0))
     step_b = ((1, 0), (-2, -1), (-1, 0), (2, -2))
     lift = ((0, 0), (0, 0), (1, -6), (1, -5))
+    brace = ((0, 0), (0, 0), (1, 0), (2, 0))  # front paws planted forward
     return {
         "idle": [c(), c(head=(0, 1), tail=(0, 1)), c(head=(0, 1), tail=(-1, 1)), c(eyes="closed")],
         "walk": [c(legs=step_a, tail=(-1, 0)), c(head=(0, 1), tail=(0, 1)),
@@ -222,6 +254,8 @@ def anims(m):
                   c(eyes="closed", drop_legs=True, body_dy=12, head=(0, 1), tail=(0, 1))],
         "brushed": [c(eyes="happy", tongue=True, tail=(-1, 0)), c(eyes="happy", tongue=True, head=(0, 1)),
                     c(eyes="happy", tongue=True, tail=(2, 0))],
+        "bark": [c(head=(0, -1), tail=(-1, 0)), c(head=(1, -2), bark=True, tail=(-2, 0), legs=brace),
+                 c(head=(0, -1), tail=(1, 0)), c(head=(1, -2), bark=True, tail=(2, 0), legs=brace)],
         "reunion": [c(tongue=True, legs=lift, head=(0, -1), tail=(-3, 0)), c(tongue=True, tail=(2, 0)),
                     c(eyes="happy", tongue=True, legs=lift, head=(0, -1), tail=(-3, 0))],
     }
@@ -238,6 +272,8 @@ def sheet(frames, layer):
 def main(preview=None):
     out = ROOT / "assets" / "pookie"
     all_anims = anims(load(HERE / "master.txt"))
+    t = load(HERE / "tired.txt")
+    all_anims["tired"] = [tired(t), tired(t, head=1), tired(t, head=1, tail=1), tired(t, tail=1)]
     for name, frames in all_anims.items():
         write_png(out / f"{name}.png", sheet(frames, "px"))
         if name != "sulk":

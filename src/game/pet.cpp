@@ -185,6 +185,10 @@ uint8_t Pet::percent(Gauge g) const { return uint8_t(int64_t(level(g)) * 100 / k
 
 bool Pet::isAlerting(Gauge g) const { return level(g) < kAlertThreshold; }
 
+bool Pet::weary() const {
+  return isAlerting(Gauge::Food) || isAlerting(Gauge::Joy) || isAlerting(Gauge::Energy);
+}
+
 bool Pet::sulking() const { return s_.relation < kSulkingBelow; }
 
 bool Pet::affectionate() const { return s_.relation >= kAffectionateFrom; }
