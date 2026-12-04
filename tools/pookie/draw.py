@@ -1,4 +1,4 @@
-"""Pookie's sprite sheets, animated from one master drawing (master.txt, 40×40, facing right).
+"""Pookie's sprite sheets, animated from one master drawing (master.txt, 60×60, facing right).
 
     python3 tools/pookie/draw.py [preview.png]    # writes assets/pookie/*.png
 
@@ -18,34 +18,41 @@ ROOT = HERE.parent.parent
 PALETTE = {
     "O": (66, 40, 30),     # outline: dark brown, black looks harsh on the light room
     "E": (20, 17, 24),     # eyes, nose, mouth
-    "N": (156, 101, 70),   # deep shade
-    "D": (198, 138, 82),   # shade
-    "M": (222, 170, 104),  # fur
-    "L": (239, 204, 138),  # light fur
-    "W": (239, 236, 225),  # tail tip
-    "w": (232, 212, 172),  # tail tip shade
-    "g": (174, 178, 178),  # tail tip deep shade
+    "e": (246, 246, 240),  # eye highlight
+    "N": (146, 92, 66),    # fur, darkest to lightest
+    "n": (173, 111, 74),
+    "D": (198, 140, 84),
+    "d": (210, 152, 92),
+    "M": (223, 170, 100),
+    "m": (232, 184, 110),
+    "L": (239, 204, 138),
+    "l": (244, 216, 164),
+    "k": (224, 142, 126),  # inner ear
+    "W": (238, 240, 238),  # tail tip
+    "w": (232, 218, 196),
+    "g": (180, 184, 186),
     "P": (232, 96, 120),   # tongue
-    "p": (168, 52, 76),    # tongue shade
+    "p": (168, 52, 76),
     "R": (222, 40, 57),    # collar
-    "r": (150, 24, 40),    # collar shade
+    "r": (150, 24, 40),
     "G": (255, 211, 66),   # tag
     "B": (255, 121, 189),  # bow
-    "b": (200, 64, 140),   # bow shade
+    "b": (200, 64, 140),
 }
-S = 40
+S = 60       # frame size, drawn ×2 by the build ("scale" in assets/manifest.json)
+FEET_Y = 58  # lowest row of the paws: the game's anchor
 
 # Master landmarks (see master.txt).
-EYE_L = [(26, 12), (27, 12), (25, 13), (26, 13), (26, 14)]
-EYE_R = [(32, 12), (33, 12), (32, 13), (33, 13), (32, 14)]
-MOUTH = (28, 17)  # left end of the 4-px mouth line
-HEAD = lambda x, y: 18 <= x and y <= 19 and not (x <= 19 and y >= 15)
-TAIL = lambda x, y: x <= 17 and y <= 17
-LEG_BACK_NEAR = lambda x, y: y >= 30 and x <= 10
-LEG_BACK_FAR = lambda x, y: y >= 30 and 11 <= x <= 17
-LEG_FRONT_NEAR = lambda x, y: y >= 31 and 18 <= x <= 26
-LEG_FRONT_FAR = lambda x, y: y >= 31 and x >= 27
-
+EYES = [(37, 19, 40, 22), (47, 19, 50, 22)]  # boxes: x0, y0, x1, y1
+MOUTH = (42, 27)  # left end of the mouth line, under the nose
+HEAD = lambda x, y: 27 <= x and y <= 29 and not (x <= 29 and y >= 23)
+TAIL = lambda x, y: x <= 26 and y <= 26
+TAIL_ON_BACK = (14, 14)
+FACE = lambda x, y: 34 <= x <= 54 and 16 <= y <= 29  # muzzle and cheeks: plain fur from the back  # back view: the tail sits in the middle of the back
+LEG_BACK_NEAR = lambda x, y: y >= 46 and x <= 15
+LEG_BACK_FAR = lambda x, y: y >= 46 and 16 <= x <= 26
+LEG_FRONT_NEAR = lambda x, y: y >= 46 and 27 <= x <= (38 if y >= 54 else 37)  # the paw splays out
+LEG_FRONT_FAR = lambda x, y: y >= 46 and x >= 38 and not LEG_FRONT_NEAR(x, y)
 
 def load(path):
     rows = [l[3:].ljust(S, ".") for l in Path(path).read_text().splitlines() if l.strip()]
@@ -68,12 +75,27 @@ class Frame:
     def get(self, x, y):
         return self.px[y][x] if 0 <= x < S and 0 <= y < S else None
 
-    def region(self, pred, dx=0, dy=0, recolor=None):
-        if max(abs(dx), abs(dy)) <= 2 and (dx or dy):
-            steps = max(abs(dx), abs(dy))
-            for i in range(steps):
-                self._paint(pred, dx * i // steps, dy * i // steps, recolor)
+    def region(self, pred, dx=0, dy=0, recolor=None, smear=True):
         self._paint(pred, dx, dy, recolor)
+        if not (smear and max(abs(dx), abs(dy)) <= 2 and (dx or dy)):
+            return
+        # A small move opens a seam between the part and the body: fill it with the fur
+        # the part had on its way, but only inside the seam, so the outer edge stays put.
+        # Legs skip this: they have no seam and it would stripe them.
+        steps = max(abs(dx), abs(dy))
+        gap = {}
+        for i in range(steps):
+            ox, oy = dx * i // steps, dy * i // steps
+            for y in range(S):
+                for x in range(S):
+                    c = self.m[y][x]
+                    if c not in ".O" and pred(x, y) and self.get(x + ox, y + oy) is None:
+                        gap.setdefault((x + ox, y + oy), recolor.get(c, c) if recolor else c)
+        for _ in range(steps):
+            fill = [(x, y) for (x, y) in gap if self.get(x, y) is None and (
+                (self.get(x - 1, y) and self.get(x + 1, y)) or (self.get(x, y - 1) and self.get(x, y + 1)))]
+            for x, y in fill:
+                self.put(x, y, gap[x, y])
 
     def _paint(self, pred, dx, dy, recolor):
         for y in range(S):
@@ -105,63 +127,67 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
     is_leg = lambda x, y: any(p(x, y) for p in leg_preds)
     body = lambda x, y: not in_head(x, y) and not in_tail(x, y) and not is_leg(x, y)
 
-    hide = {"L": "M", "N": "D", "O": "O"} if faceless else None
+    hide = {"L": "M", "l": "m", "N": "D", "n": "d", "k": "n"} if faceless else None
     # Far legs behind, then body, near legs, tail and head on top.
     if not drop_legs:
         for p, (dx, dy) in ((leg_preds[1], legs[1]), (leg_preds[3], legs[3])):
-            f.region(p, dx, dy + body_dy)
+            f.region(p, dx, dy + body_dy, smear=False)
     f.region(body, 0, body_dy, hide)
     if not drop_legs:
         for p, (dx, dy) in ((leg_preds[0], legs[0]), (leg_preds[2], legs[2])):
-            f.region(p, dx, dy + body_dy)
+            f.region(p, dx, dy + body_dy, smear=False)
     hx, hy = head[0], head[1] + body_dy
     if faceless:
         f.region(in_head, hx, hy, hide)
-        f.region(in_tail, 9 + tail[0], 9 + tail[1] + body_dy)
+        tx, ty = TAIL_ON_BACK
+        f.region(in_tail, tx + tail[0], ty + tail[1] + body_dy)
     else:
         f.region(in_tail, tail[0], tail[1] + body_dy)
         f.region(in_head, hx, hy, hide)
 
     if faceless:
-        # Back of the head: fill everything inside the head outline with fur, rim in shade.
+        # Back of the head: the face area becomes plain fur, unless the tail now covers it.
+        tx, ty = TAIL_ON_BACK
         for y in range(S):
             for x in range(S):
-                if in_head(x, y) and master[y][x] != "." and (y > 7 or master[y][x] != "O"):
-                    inside = all(master[y + dy][x + dx] != "." for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                    # Only the face features (dark pixels inside the head) go; the fur texture stays.
-                    if inside and master[y][x] == "E" and f.get(x + hx, y + hy) == "E":
-                        if not TAIL(x + hx - 9, y + hy - 9) or master[y + hy - 9][x + hx - 9] == ".":
-                            f.put(x + hx, y + hy, "D" if y < 12 else "M")
+                if in_head(x, y) and FACE(x, y) and master[y][x] not in ".O" and f.get(x + hx, y + hy) == hide.get(master[y][x], master[y][x]):
+                    sy, sx = y + hy - ty, x + hx - tx
+                    if not TAIL(sx, sy) or master[sy][sx] == ".":
+                        f.put(x + hx, y + hy, "n" if master[y][x] in "Nn" else "M")
     elif eyes != "open":
-        for x, y in EYE_L + EYE_R:
-            f.put(x + hx, y + hy, "M" if master[y][x] == "E" else master[y][x])
-        if eyes == "closed":
-            marks = [(25, 13), (26, 13), (27, 13), (32, 13), (33, 13)]
-        else:  # happy: ^ ^
-            marks = [(26, 12), (25, 13), (27, 13), (33, 12), (32, 13), (34, 13)]
-        for x, y in marks:
-            f.put(x + hx, y + hy, "E")
+        for x0, y0, x1, y1 in EYES:
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    if master[y][x] in "Ee":
+                        f.put(x + hx, y + hy, "d")
+            if eyes == "closed":  # a smile-shaped lid
+                marks = [(x0, y0 + 1), (x0 + 1, y0 + 2), (x0 + 2, y0 + 2), (x1, y0 + 1)]
+            else:  # happy: ∩
+                marks = [(x0 + 1, y0), (x0 + 2, y0), (x0, y0 + 1), (x1, y0 + 1), (x0, y0 + 2), (x1, y0 + 2)]
+            for x, y in marks:
+                f.put(x + hx, y + hy, "E")
     if tongue and not faceless:
         mx, my = MOUTH[0] + hx, MOUTH[1] + hy
-        for x, y, c in ((1, 1, "P"), (2, 1, "P"), (1, 2, "P"), (2, 2, "p"), (0, 1, "O"), (3, 1, "O"),
-                        (0, 2, "O"), (3, 2, "O"), (1, 3, "O"), (2, 3, "O")):
+        for x, y, c in ((0, 1, "O"), (1, 1, "P"), (2, 1, "P"), (3, 1, "P"), (4, 1, "O"),
+                        (0, 2, "O"), (1, 2, "P"), (2, 2, "p"), (3, 2, "P"), (4, 2, "O"),
+                        (1, 3, "O"), (2, 3, "P"), (3, 3, "O"), (2, 4, "O")):
             f.put(mx + x, my + y, c)
 
     if drop_legs:
         for x in range(S):
             for y in range(S):
-                if y > 29 + body_dy:
+                if y > 44 + body_dy:
                     f.px[y][x] = None
     f.edge()
 
     if collar and not faceless:
-        for x in range(23, 35):
-            f.put(x + hx, 20 + hy, "R", f.collar)
-            f.put(x + hx, 21 + hy, "r", f.collar)
-        for x, y in ((29, 21), (30, 21), (29, 22), (30, 22)):
+        for x in range(36, 54):
+            f.put(x + hx, 28 + hy, "R", f.collar)
+            f.put(x + hx, 29 + hy, "r", f.collar)
+        for x, y in ((44, 29), (45, 29), (44, 30), (45, 30), (44, 31), (45, 31)):
             f.put(x + hx, y + hy, "G", f.collar)
-    bow = ["BB.BB", "BbBbB", "BB.BB"]
-    bx, by = (26, 3) if not faceless else (25, 4)
+    bow = ["BB...BB", "BbB.BbB", "BbbBbbB", "BbB.BbB", "BB...BB"]
+    bx, by = (39, 6) if not faceless else (38, 7)
     for y, row in enumerate(bow):
         for x, c in enumerate(row):
             if c != ".":
@@ -177,27 +203,27 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
 
 def anims(m):
     c = lambda **k: compose(m, **k)
-    step_a = ((-1, -1), (1, 0), (1, -1), (-1, 0))
-    step_b = ((1, 0), (-1, -1), (-1, 0), (1, -1))
-    lift = ((0, 0), (0, 0), (1, -4), (1, -3))
+    step_a = ((-2, -1), (1, 0), (2, -2), (-1, 0))
+    step_b = ((1, 0), (-2, -1), (-1, 0), (2, -2))
+    lift = ((0, 0), (0, 0), (1, -6), (1, -5))
     return {
         "idle": [c(), c(head=(0, 1), tail=(0, 1)), c(head=(0, 1), tail=(-1, 1)), c(eyes="closed")],
         "walk": [c(legs=step_a, tail=(-1, 0)), c(head=(0, 1), tail=(0, 1)),
-                 c(legs=step_b, tail=(1, 0)), c(head=(0, 1), tail=(0, 1))],
-        "eat": [c(head=(1, 13), eyes="closed", tail=(-1, 0)), c(head=(1, 14), eyes="closed", tail=(1, 0)),
-                c(head=(1, 13), eyes="closed", tail=(-1, 0)), c(head=(1, 14), eyes="closed", tail=(1, 0))],
-        "play": [c(tongue=True, legs=lift, tail=(-2, 0)), c(tongue=True, head=(0, 1), tail=(1, 0)),
-                 c(tongue=True, legs=lift, tail=(-2, 0)), c(tongue=True, head=(0, 1), tail=(1, 0))],
-        "happy": [c(eyes="happy", tongue=True, tail=(-2, 0)), c(eyes="happy", tongue=True),
-                  c(eyes="happy", tongue=True, tail=(1, 0)), c(eyes="happy", tongue=True)],
+                 c(legs=step_b, tail=(2, 0)), c(head=(0, 1), tail=(0, 1))],
+        "eat": [c(head=(2, 19), eyes="closed", tail=(-1, 0)), c(head=(2, 20), eyes="closed", tail=(2, 0)),
+                c(head=(2, 19), eyes="closed", tail=(-1, 0)), c(head=(2, 20), eyes="closed", tail=(2, 0))],
+        "play": [c(tongue=True, legs=lift, tail=(-3, 0)), c(tongue=True, head=(0, 1), tail=(2, 0)),
+                 c(tongue=True, legs=lift, tail=(-3, 0)), c(tongue=True, head=(0, 1), tail=(2, 0))],
+        "happy": [c(eyes="happy", tongue=True, tail=(-3, 0)), c(eyes="happy", tongue=True),
+                  c(eyes="happy", tongue=True, tail=(2, 0)), c(eyes="happy", tongue=True)],
         "sulk": [c(faceless=True, collar=False, head=(0, 1)),
-                 c(faceless=True, collar=False, head=(0, 2), tail=(1, 0))],
-        "sleep": [c(eyes="closed", drop_legs=True, body_dy=8, head=(0, 1)),
-                  c(eyes="closed", drop_legs=True, body_dy=8, head=(0, 1), tail=(0, 1))],
+                 c(faceless=True, collar=False, head=(0, 2), tail=(2, 0))],
+        "sleep": [c(eyes="closed", drop_legs=True, body_dy=12, head=(0, 1)),
+                  c(eyes="closed", drop_legs=True, body_dy=12, head=(0, 1), tail=(0, 1))],
         "brushed": [c(eyes="happy", tongue=True, tail=(-1, 0)), c(eyes="happy", tongue=True, head=(0, 1)),
-                    c(eyes="happy", tongue=True, tail=(1, 0))],
-        "reunion": [c(tongue=True, legs=lift, head=(0, -1), tail=(-2, 0)), c(tongue=True, tail=(1, 0)),
-                    c(eyes="happy", tongue=True, legs=lift, head=(0, -1), tail=(-2, 0))],
+                    c(eyes="happy", tongue=True, tail=(2, 0))],
+        "reunion": [c(tongue=True, legs=lift, head=(0, -1), tail=(-3, 0)), c(tongue=True, tail=(2, 0)),
+                    c(eyes="happy", tongue=True, legs=lift, head=(0, -1), tail=(-3, 0))],
     }
 
 

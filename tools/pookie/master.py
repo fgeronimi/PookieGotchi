@@ -2,39 +2,54 @@
 
     python3 tools/pookie/master.py pixelized.png > tools/pookie/master.txt
 
-MAP lists the colours pixelize.py found in the reference; a new reference needs a new MAP.
+Each colour goes to the nearest fur, tail-tip or outline colour of draw.py's palette.
+The silhouette gets a clean 1-px outline; dark pixels inside it (eyes, nose, creases) are
+left as outline and must be retouched by hand (E for the face, N for creases).
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from draw import FEET_Y, PALETTE, S  # noqa: E402
 from png import sprites  # noqa: E402
 
-MAP = {  # source colour -> palette letter
-    (16, 17, 28): "O", (44, 48, 56): "O",
-    (146, 93, 65): "N", (165, 109, 75): "N",
-    (190, 131, 78): "D", (206, 145, 86): "D",
-    (212, 160, 105): "M", (231, 180, 103): "M",
-    (239, 204, 138): "L",
-    (237, 240, 239): "W", (241, 231, 204): "W", (235, 215, 174): "w",
-    (186, 187, 191): "g", (162, 169, 166): "g",
-}
+LETTERS = "ONnDdMmLlWwg"
+FUR = "NnDdMmLl"
+dist = lambda a, b: sum((p - q) ** 2 for p, q in zip(a, b))
+
+
+def letter(c):
+    if sum(c) < 260:
+        return "O"
+    return min(LETTERS, key=lambda k: dist(c, PALETTE[k]))
+
+
 w, h, rows = sprites.read_png(Path(sys.argv[1]))
-g = [["." if p[3] < 128 else MAP[p[:3]] for p in r] for r in rows]
-g = [list(reversed(r)) for r in g]          # face right
-g = [["."] * 40] + g[:-1]                   # feet: lowest outline on y = 38
-FUR = "NDML"
-for _ in range(2):  # drop lone fur pixels: JPEG/AI noise
+assert (w, h) == (S, S), f"{w}×{h}, attendu {S}×{S}"
+g = [[letter(p[:3]) if p[3] >= 128 else "." for p in reversed(r)] for r in rows]  # face right
+
+# Feet on FEET_Y, body centred.
+ys = [y for y in range(S) if any(c != "." for c in g[y])]
+xs = [x for x in range(S) if any(g[y][x] != "." for y in range(S))]
+dy, dx = FEET_Y - ys[-1], S // 2 - (xs[0] + xs[-1] + 1) // 2
+g = [[g[y - dy][x - dx] if 0 <= y - dy < S and 0 <= x - dx < S else "." for x in range(S)] for y in range(S)]
+
+at = lambda x, y: g[y][x] if 0 <= x < S and 0 <= y < S else "."
+N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+for _ in range(2):  # lone fur pixels: JPEG/AI noise
     out = [r[:] for r in g]
-    for y in range(1, 39):
-        for x in range(1, 39):
-            c = g[y][x]
-            if c not in FUR:
-                continue
-            n = [g[y - 1][x], g[y + 1][x], g[y][x - 1], g[y][x + 1]]
-            best = max(set(n), key=n.count)
-            if n.count(best) >= 3 and best in FUR and best != c:
-                out[y][x] = best
+    for y in range(S):
+        for x in range(S):
+            if g[y][x] in FUR:
+                n = [at(x + a, y + b) for a, b in N4]
+                best = max(set(n), key=n.count)
+                if n.count(best) >= 3 and best in FUR and best != g[y][x]:
+                    out[y][x] = best
     g = out
+
+# Outline: exactly the silhouette's border pixels, nothing thicker.
+border = lambda x, y: g[y][x] != "." and any(at(x + a, y + b) == "." for a, b in N4)
+g = [["O" if border(x, y) else ("N" if g[y][x] == "O" and any(at(x + a, y + b) == "O" and border(x + a, y + b) for a, b in N4) else g[y][x])
+      for x in range(S)] for y in range(S)]
 for i, r in enumerate(g):
     print(f"{i:2} " + "".join(r))

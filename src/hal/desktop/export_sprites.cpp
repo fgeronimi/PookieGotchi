@@ -19,7 +19,7 @@ using placeholder::Pose;
 constexpr uint16_t kKey = 0xF81F;  // magenta, read as transparent by the converter
 constexpr int kFrame = 120;
 // Pookie PNGs are drawn at 1/kScale and upscaled by tools/sprites.py ("scale" in the manifest).
-constexpr int kScale = 3;
+constexpr int kScale = 2;
 
 struct Frame {
   int breath = 0;

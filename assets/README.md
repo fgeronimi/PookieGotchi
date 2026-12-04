@@ -19,7 +19,7 @@ gardant le même nom, la même taille et la même ancre.
 Les PNG de Pookie sont **générés** par `tools/pookie/` : les retoucher à la main est
 possible, mais `draw.py` les écrase. La source, c'est `tools/pookie/master.txt`.
 
-- `master.txt` : le modèle 40×40 en lettres de palette, tiré d'une image de référence
+- `master.txt` : le modèle 60×60 en lettres de palette, tiré d'une image de référence
   (Pom fauve, queue enroulée au bout blanc).
 - `draw.py` : fabrique toutes les animations et les calques en déplaçant des régions du
   modèle (tête, queue, pattes) et en changeant le visage. Les coordonnées des yeux, de la
@@ -32,13 +32,15 @@ python3 tools/pookie/draw.py              # réécrit assets/pookie/*.png
 python3 tools/pookie/draw.py preview.png  # + planche de toutes les animations
 ```
 
-- Frames de **40×40**, affichées **×3** (120×120 à l'écran) : `"scale": 3` dans
-  `manifest.json`, l'agrandissement se fait au build. Dessiner en 40×40 dans Aseprite et
-  exporter à 100 %, jamais à 300 %.
+- Frames de **60×60**, affichées **×2** (120×120 à l'écran) : `"scale": 2` dans
+  `manifest.json`, l'agrandissement se fait au build. Dessiner en 60×60 dans Aseprite et
+  exporter à 100 %, jamais à 200 %.
+- Palette d'une vingtaine de couleurs (`PALETTE` dans `draw.py`) : au-delà de 32, le RGB565
+  fait des bandes et la RLE s'effondre.
 - Toujours **tourné vers la droite** (le jeu fait le miroir).
-- Ancre : pattes posées sur la ligne **y = 38**, corps centré sur **x = 20**.
+- Ancre : pattes posées sur la ligne **y = 58**, corps centré sur **x = 30**.
 - Ne pas dessiner l'ombre ni les sauts : le jeu ajoute l'ombre au sol et le rebond.
-- Une bande horizontale par animation : `largeur = 40 × frames`, hauteur 40.
+- Une bande horizontale par animation : `largeur = 60 × frames`, hauteur 60.
 
 | Fichier | Frames | fps | Quoi |
 |---|---|---|---|
@@ -88,7 +90,7 @@ dans `src/ui/` via `assets::Anim::…` ou `assets::prop::k…`.
 
 Régénérer les gabarits procéduraux (écrase **tous** les PNG, Pookie compris : relancer
 `tools/pookie/draw.py` ensuite). Le Pookie procédural est dessiné en 120×120
-puis réduit au tiers ; le binaire doit avoir été compilé avec des PNG valides :
+puis réduit de moitié ; le binaire doit avoir été compilé avec des PNG valides :
 
 ```sh
 POOKIE_EXPORT_SPRITES=assets .pio/build/emulator/program
