@@ -47,8 +47,8 @@ EYES = [(37, 19, 40, 22), (47, 19, 50, 22)]  # boxes: x0, y0, x1, y1
 MOUTH = (42, 27)  # left end of the mouth line, under the nose
 HEAD = lambda x, y: 27 <= x and y <= 29 and not (x <= 29 and y >= 23)
 TAIL = lambda x, y: x <= 26 and y <= 26
-TAIL_ON_BACK = (14, 14)
-FACE = lambda x, y: 34 <= x <= 54 and 16 <= y <= 29  # muzzle and cheeks: plain fur from the back  # back view: the tail sits in the middle of the back
+TAIL_ON_BACK = (4, 5)  # back view: the tail curls on top of the back, against the head
+FACE = lambda x, y: 34 <= x <= 54 and 16 <= y <= 29  # muzzle and cheeks: plain fur from the back
 LEG_BACK_NEAR = lambda x, y: y >= 46 and x <= 15
 LEG_BACK_FAR = lambda x, y: y >= 46 and 16 <= x <= 26
 LEG_FRONT_NEAR = lambda x, y: y >= 46 and 27 <= x <= (38 if y >= 54 else 37)  # the paw splays out
@@ -153,7 +153,7 @@ def compose(master, head=(0, 0), tail=(0, 0), legs=None, eyes="open", tongue=Fal
                 if in_head(x, y) and FACE(x, y) and master[y][x] not in ".O" and f.get(x + hx, y + hy) == hide.get(master[y][x], master[y][x]):
                     sy, sx = y + hy - ty, x + hx - tx
                     if not TAIL(sx, sy) or master[sy][sx] == ".":
-                        f.put(x + hx, y + hy, "n" if master[y][x] in "Nn" else "M")
+                        f.put(x + hx, y + hy, "m" if master[y][x] in "Ll" else "M")
     elif eyes != "open":
         for x0, y0, x1, y1 in EYES:
             for y in range(y0, y1 + 1):
